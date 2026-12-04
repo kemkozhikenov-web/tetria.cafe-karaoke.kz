@@ -1,0 +1,147 @@
+"""Render the private review site from local content, using only Python's standard library."""
+import json
+from html import escape
+from pathlib import Path
+from string import Template
+
+ROOT = Path(__file__).resolve().parent
+PUBLIC = ROOT / "public"
+TEMPLATES = ROOT / "templates"
+
+
+def read_json(name):
+    return json.loads((ROOT / "data" / name).read_text())
+
+
+def render(template, **values):
+    return Template((TEMPLATES / template).read_text()).substitute(values)
+
+
+def icon(name, extra=""):
+    return f'<svg class="icon {extra}" aria-hidden="true" focusable="false"><use href="#i-{name}"></use></svg>'
+
+
+def picture(prefix, name, alt, sizes):
+    base = f"{prefix}assets/images/{name}"
+    return (f'<img loading="lazy" decoding="async" src="{base}-840.webp" '
+            f'srcset="{base}-420.webp 420w, {base}-840.webp 840w" '
+            f'sizes="{sizes}" alt="{escape(alt, quote=True)}">')
+
+
+VENUE = read_json("venue.json")
+LINKS = VENUE["links"]
+MENU = read_json("menu.json")["groups"]
+CATEGORIES = {
+    "main": ("Основное меню", "lunch"),
+    "breakfast": ("Завтраки", "morning"),
+    "drinks": ("Напитки", "drinks"),
+    "sharing": ("Блюда на компанию", "sharing"),
+}
+ICONS = {key: icon(key) for key in ("arrow", "back", "down", "up", "external", "pin", "sprig")}
+SOCIAL_ICONS = {"WhatsApp": "whatsapp", "Instagram": "instagram", "2ГИС": "pin"}
+
+
+def social_links():
+    return "".join(
+        f'<a class="social-button" href="{LINKS[label]}" target="_blank" rel="noopener noreferrer">'
+        f'{icon(glyph)}<span>{label}</span></a>' for label, glyph in SOCIAL_ICONS.items()
+    )
+
+
+def page(destination, title, description, body, section=""):
+    prefix = "../" * len(destination.parent.parts)
+    home = "" if not prefix else prefix + "index.html"
+    destinations = [(home + "#menu", "Меню", "menu"),
+                    (prefix + "karaoke/index.html", "VIP-караоке зал", "vip"),
+                    (home + "#contacts", "Контакты", "contacts"), (home + "#about", "О нас", "about")]
+    nav = []
+    for url, label, key in destinations:
+        active = ' aria-current="location"' if key == section else ""
+        nav.append(f'<a href="{url}"{active}>{label}</a>')
+    markup = render("base.html", root=prefix, title=title, description=description, body=body,
+                    map=LINKS["2ГИС"], icons=(TEMPLATES / "symbols.html").read_text(),
+                    mark=f'<img src="{prefix}assets/mark.svg" alt="" width="29" height="35">',
+                    nav="".join(nav), pin=icon("pin"), up=icon("up"))
+    target = PUBLIC / destination
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(markup)
+
+
+def home_page():
+    cards = []
+    for slug, (name, photo) in CATEGORIES.items():
+        img = picture("", photo, "", "(max-width:600px) 48vw, 25vw")
+        cards.append(f'<a class="menu-card" href="menu/{slug}/index.html">'
+                     f'<div class="card-image">{img}</div><div class="card-title"><h3>{name}</h3>'
+                     f'{icon("arrow")}</div></a>')
+    body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
+                  address=escape(VENUE["address"]), map=LINKS["2ГИС"],
+                  **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
+                  review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
+                  intro_left=picture("", "morning", "Круассан и кофе за столиком Tétria", "23vw"),
+                  intro_right=picture("", "service", "Сервированные столики у светлых штор", "23vw"),
+                  hall=picture("", "hall", "Роспись и светлые кресла в общем зале", "45vw"),
+                  terrace=picture("", "terrace", "Панорамные окна террасы", "30vw"),
+                  outside=picture("", "exterior", "Вход в Tétria с улицы", "(max-width:720px) 90vw, 40vw"))
+    page(Path("index.html"), "Tétria — кафе, терраса и VIP-караоке в Астане",
+         "Кафе Tétria на улице Акмешит в Астане. Меню, завтраки, терраса и отдельный VIP-караоке зал.", body)
+
+
+def price_text(item):
+    def tenge(value):
+        return f"{value:,}".replace(",", " ") + " ₸"
+
+    if isinstance(item["price"], list):
+        labels = item.get("variant_labels", [])
+        if len(labels) != len(item["price"]) or not all(labels):
+            raise ValueError(f"Для каждой цены нужны подтверждённые варианты: {item['name']}")
+        return "".join(f'<span>{escape(label)} — {tenge(price)}</span>'
+                       for label, price in zip(labels, item["price"]))
+    return tenge(item["price"])
+
+
+def menu_page(slug, category):
+    tabs = []
+    for key, (label, _) in CATEGORIES.items():
+        active = ' aria-current="page"' if key == slug else ""
+        tabs.append(f'<a href="../{key}/index.html"{active}>{label}</a>')
+    links, sections = [], []
+    for group in MENU:
+        if group["category"] != slug:
+            continue
+        name = escape(group["name"])
+        anchor = f'group-{len(sections) + 1}'
+        links.append(f'<a href="#{anchor}">{name}</a>')
+        rows = []
+        for item in group["items"]:
+            if item.get("hold"):
+                continue
+            detail = f'<small>{escape(item["detail"])}</small>' if item.get("detail") else ""
+            rows.append(f'<li><div><span>{escape(item["name"])}</span>{detail}</div>'
+                        f'<span class="price">{price_text(item)}</span></li>')
+        sections.append(f'<section id="{anchor}"><h2>{name}</h2><ul class="dishes">{"".join(rows)}</ul></section>')
+    note = '<p class="menu-note">Блюда на компанию готовятся по предзаказу.</p>' if slug == "sharing" else ""
+    body = render("menu.html", root="../../", category=category, group_links="".join(links),
+                  tabs="".join(tabs), note=note, groups="".join(sections), back=icon("back"))
+    page(Path("menu") / slug / "index.html", f"{category} — Tétria", f"{category} кафе Tétria в Астане.", body, "menu")
+
+
+def vip_page():
+    capacity = VENUE["capacity"]
+    if capacity is not None and (type(capacity) is not int or capacity < 1):
+        raise ValueError("capacity must be a verified positive integer or null")
+    hint = f"Вместимость зала — до {capacity} гостей." if capacity else "Укажите желаемое число гостей. Возможность размещения уточнит администратор."
+    body = render("karaoke.html", root="../", **ICONS, wa=LINKS["WhatsApp"],
+                  capacity=capacity or "", guest_hint=hint,
+                  banquet=picture("../", "banquet", "Праздничная сервировка длинного стола в VIP-зале", "(max-width:720px) 90vw, 45vw"),
+                  room=picture("../", "dining", "Светлые кресла у банкетных столов и экран караоке", "45vw"),
+                  party=picture("../", "karaoke", "Цветные огни караоке над столиками VIP-зала", "45vw"))
+    page(Path("karaoke/index.html"), "VIP-караоке зал и банкеты — Tétria",
+         "Посмотрите VIP-караоке зал Tétria и подготовьте заявку на свой праздник в WhatsApp.", body, "vip")
+
+
+if __name__ == "__main__":
+    home_page()
+    for key, (name, _) in CATEGORIES.items():
+        menu_page(key, name)
+    vip_page()
