@@ -1,0 +1,22 @@
+{
+  "address": "Астана, ул. Акмешит, 19Б",
+  "city": "Астана",
+  "capacity": null,
+  "links": {
+    "WhatsApp": "https://wa.me/77027548673",
+    "Instagram": "https://www.instagram.com/tetria_astana/",
+    "2ГИС": "https://2gis.kz/astana/geo/70000001110774068"
+  },
+  "listing": {
+    "checked": "2026-12-05",
+    "checked_label": "5 декабря 2026",
+    "hours": "Ежедневно с 09:00 до 00:00",
+    "rating": "4,9",
+    "review_count": 113,
+    "reviews_url": "https://2gis.kz/astana/firm/70000001110774068/tab/reviews",
+    "quote": "Отмечала свой день рождения в Tetria, и хочу выразить огромную благодарность всей команде!",
+    "author": "Diana Bekmukhamedova",
+    "review_date": "9 ноября 2026",
+    "review_id": "315343128"
+  }
+}
