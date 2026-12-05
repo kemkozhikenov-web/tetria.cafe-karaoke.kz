@@ -2,26 +2,36 @@
   <section class="hero" aria-labelledby="hero-title">
     <img class="hero-img" src="assets/images/hero-1672.webp" srcset="assets/images/hero-800.webp 800w, assets/images/hero-1280.webp 1280w, assets/images/hero-1672.webp 1672w" sizes="100vw" width="1672" height="941" fetchpriority="high" alt="">
     <div class="hero-wash"></div>
-    <div class="hero-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="hero-copy">
-      <span class="branch hero-branch" aria-hidden="true">$sprig</span>
       <h1 id="hero-title">Tétria</h1>
-      <p>Кафе с террасой и <span class="unbroken">VIP-караоке</span> в Астане</p>
       <div class="hero-links">$social</div>
     </div>
-    <a class="scroll-cue" href="#atmosphere" aria-label="Дальше, к атмосфере кафе">$down</a>
+    <a class="scroll-cue" href="#atmosphere" aria-label="Дальше, к атмосфере кафе"><span>$down</span></a>
   </section>
-  <section id="atmosphere" class="atmosphere wrap" aria-labelledby="atmosphere-title" tabindex="-1">
-    <figure class="postcard first-card">$intro_left</figure>
-    <div class="atmosphere-copy">
-      <h2 id="atmosphere-title" class="overline ruled">Атмосфера Tétria</h2>
-      <p class="reveal">Утро начинается с завтрака, день проходит на светлой террасе, а вечер звучит в ритме <em>любимых песен.</em></p>
+  <section id="atmosphere" class="atmosphere" aria-labelledby="atmosphere-title" tabindex="-1">
+    <div class="atmosphere-stage">
+      <div class="atmosphere-grid">
+        <div class="atmosphere-copy">
+          <h2 id="atmosphere-title" class="visually-hidden">Атмосфера Tétria</h2>
+          <p class="reveal">В Tétria утро начинается с завтрака, днём можно устроиться на светлой террасе, а вечером в отдельном VIP-караоке зале звучат <em>любимые песни.</em></p>
+        </div>
+        <div class="photo-rail rail-left">
+          <figure>$intro_left</figure>
+          <figure>$intro_left_next</figure>
+        </div>
+        <div class="photo-rail rail-right">
+          <figure>$intro_right</figure>
+          <figure>$intro_right_next</figure>
+        </div>
+      </div>
     </div>
-    <figure class="postcard second-card">$intro_right</figure>
   </section>
-  <section class="menu-section section-rule" id="menu" aria-labelledby="menu-title" tabindex="-1">
-    <div class="wrap"><div class="section-heading"><h2 class="display" id="menu-title">Меню</h2><span class="heading-rule" aria-hidden="true"></span>$sprig</div>
-    <div class="menu-cards">$cards</div></div>
+  <section class="menu-section" id="menu" aria-labelledby="menu-title" tabindex="-1">
+    <div class="menu-backdrop" aria-hidden="true">$menu_background</div>
+    <div class="wrap">
+      <h2 class="display" id="menu-title">Меню</h2>
+      <div class="menu-cards">$cards</div>
+    </div>
   </section>
   <section id="about" class="about wrap" aria-labelledby="about-title" tabindex="-1">
     <div class="about-photos">$hall $terrace</div>
