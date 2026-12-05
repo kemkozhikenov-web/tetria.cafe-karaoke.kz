@@ -407,7 +407,21 @@ img{display:block;max-width:100%}
 .contact-intro a{color:var(--terra);font-weight:500;text-decoration:underline;text-underline-offset:.18em}
 .contact-intro a:hover{text-decoration-thickness:2px}
 .contact-links{justify-content:start;margin-top:20px}.contact-links .social-button{color:var(--terra);border-color:var(--line)}.contact-links .social-button:is(:hover,:focus-visible){background:var(--terra);color:var(--paper)}
-.exterior{height:320px;overflow:hidden}.exterior img{object-position:50% 60%}
+.exterior {
+  height:320px;
+  padding:7px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  box-shadow:0 4px 16px #623e2b12;
+  transition:transform .27s cubic-bezier(.22,.68,.25,1),box-shadow .27s;
+}
+.exterior img {
+  border-radius:5px;
+  object-position:50% 60%;
+  /* Kokonut Lightbox Grid thumbnail hover treatment. */
+  transition:filter .2s;
+}
 .site-foot{background:var(--paper-deep);color:var(--brown);border-top:1px solid var(--line)}
 .foot-inner{display:flex;justify-content:space-between;align-items:center;gap:28px;min-height:96px}
 .site-foot .brand{color:var(--terra)}.site-foot .brand img{display:none}
@@ -538,17 +552,57 @@ textarea{resize:vertical}input[type=range]{width:100%;min-width:0;min-height:44p
  .menu-card,.menu-card img,.card-action .icon,.hero-links .social-button,.scroll-cue span{transform:none!important}
 }
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.review-row cite a{text-decoration:underline;text-underline-offset:3px}
 .review-row{display:grid;grid-template-columns:1fr 1.2fr;gap:9%;align-items:center;padding:32px 0 42px;border-top:1px solid var(--line)}
-.review-row small,.review-row cite{font:400 12px/1.6 var(--sans);color:var(--muted)}
+.review-row small{font:400 12px/1.6 var(--sans);color:var(--muted)}
 .review-row small{display:block}
 .rating-link{display:flex;align-items:center;gap:9px;width:fit-content;min-height:44px}
 .rating-link:hover span:last-child{text-decoration:underline}
 .rating-link strong{font:500 37px/1 var(--serif)}
 .rating-link span:last-child{font-size:13px}
 .rating-star{color:var(--terra);font-size:18px}
-.review-row blockquote{margin:0}
-.review-row blockquote p{font:italic 500 clamp(24px,2.2vw,34px)/1.15 var(--serif);margin-bottom:9px}
+.review-card {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  gap:16px;
+  min-width:0;
+  padding:clamp(18px,2.8vw,32px);
+  border:1px solid #d5ada6;
+  border-radius:12px;
+  background:#faebe7;
+  box-shadow:0 4px 16px #623e2b12;
+  transition:transform .27s cubic-bezier(.22,.68,.25,1),box-shadow .27s,border-color .2s;
+}
+.review-card blockquote{margin:0}
+.review-card blockquote p{font:italic 500 clamp(24px,2.2vw,34px)/1.18 var(--serif)}
+.review-card-source {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  color:var(--terra);
+  font-size:var(--label-size);
+}
+.review-card-source .icon{width:16px;height:16px}
+.review-card:is(:hover,:focus-visible){border-color:var(--terra)}
+.review-card:is(:hover,:focus-visible) .review-card-source span{text-decoration:underline;text-underline-offset:.2em}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .review-card:hover,.exterior:hover{transform:translateY(-5px);box-shadow:0 13px 27px #623e2b22}
+  .exterior:hover img{filter:brightness(.95)}
+  /* React Bits Spotlight Card: a pointer-tracked glow within the frame. */
+  .review-card::before{
+    content:"";
+    position:absolute;
+    z-index:-1;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:radial-gradient(circle 190px at var(--spot-x,50%) var(--spot-y,50%),#fffcf7d9,transparent);
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .review-card:hover::before{opacity:1}
+}
 @media(max-width:720px){
  .review-row{grid-template-columns:1fr;gap:19px;padding:26px 0 35px}
 }
