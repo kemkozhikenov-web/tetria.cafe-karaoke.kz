@@ -70,16 +70,19 @@ def page(destination, title, description, body, section=""):
 def home_page():
     cards = []
     for slug, (name, photo) in CATEGORIES.items():
-        img = picture("", photo, "", "(max-width:600px) 48vw, 25vw")
+        img = picture("", photo, "", "(max-width:460px) 90vw, (max-width:900px) 43vw, 23vw")
         cards.append(f'<a class="menu-card" href="menu/{slug}/index.html">'
                      f'<div class="card-image">{img}</div><div class="card-title"><h3>{name}</h3>'
-                     f'{icon("arrow")}</div></a>')
+                     f'<span class="card-arrow">{icon("arrow")}</span></div></a>')
     body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
                   address=escape(VENUE["address"]), map=LINKS["2ГИС"],
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
-                  intro_left=picture("", "morning", "Круассан и кофе за столиком Tétria", "23vw"),
-                  intro_right=picture("", "service", "Сервированные столики у светлых штор", "23vw"),
+                  intro_left=picture("", "morning", "Круассан и кофе за столиком Tétria", "(max-width:720px) 42vw, 22vw"),
+                  intro_left_next=picture("", "sharing", "Сервировка общего стола", "(max-width:720px) 42vw, 17vw"),
+                  intro_right=picture("", "service", "Сервированные столики у светлых штор", "(max-width:720px) 42vw, 22vw"),
+                  intro_right_next=picture("", "terrace", "Светлые шторы у панорамных окон террасы", "(max-width:720px) 42vw, 17vw"),
+                  menu_background=picture("", "hall", "", "100vw"),
                   hall=picture("", "hall", "Роспись и светлые кресла в общем зале", "45vw"),
                   terrace=picture("", "terrace", "Панорамные окна террасы", "30vw"),
                   outside=picture("", "exterior", "Вход в Tétria с улицы", "(max-width:720px) 90vw, 40vw"))
@@ -121,8 +124,11 @@ def menu_page(slug, category):
                         f'<span class="price">{price_text(item)}</span></li>')
         sections.append(f'<section id="{anchor}"><h2>{name}</h2><ul class="dishes">{"".join(rows)}</ul></section>')
     note = '<p class="menu-note">Блюда на компанию готовятся по предзаказу.</p>' if slug == "sharing" else ""
-    body = render("menu.html", root="../../", category=category, group_links="".join(links),
-                  tabs="".join(tabs), note=note, groups="".join(sections), back=icon("back"))
+    group_nav = (f'<aside class="menu-index"><nav aria-label="Разделы категории">{"".join(links)}</nav></aside>'
+                 if len(links) > 1 else "")
+    body = render("menu.html", root="../../", category=category, group_nav=group_nav,
+                  tabs="".join(tabs), note=note, groups="".join(sections), back=icon("back"),
+                  column_class=" menu-groups-wide" if len(sections) > 2 else "")
     page(Path("menu") / slug / "index.html", f"{category} — Tétria", f"{category} кафе Tétria в Астане.", body, "menu")
 
 

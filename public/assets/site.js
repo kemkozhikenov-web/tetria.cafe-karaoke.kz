@@ -1,6 +1,9 @@
 "use strict";
 
-function installWordReveal(paragraph) {
+function installWordReveal(section) {
+  const paragraph = section.querySelector(".reveal");
+  const stage = section.querySelector(".atmosphere-stage");
+  const header = document.querySelector(".site-head");
   const accessibleText = document.createElement("span");
   accessibleText.className = "visually-hidden";
   accessibleText.textContent = paragraph.textContent;
@@ -31,26 +34,43 @@ function installWordReveal(paragraph) {
     node.replaceWith(fragment);
   }
 
-  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 531px)");
   let frame = 0;
-  let lastCount = -1;
+  let litCount = 0;
+  let lastProgress = null;
   function paint() {
     frame = 0;
-    const top = paragraph.getBoundingClientRect().top;
-    const height = window.innerHeight;
-    const progress = Math.min(1, Math.max(0, (height * .9 - top) / (height * .54)));
-    const count = preference.matches ? words.length : Math.round(progress * words.length);
-    if (count === lastCount) return;
-    words.forEach((word, i) => word.classList.toggle("lit", i < count));
-    lastCount = count;
+    if (!motion.matches) return;
+
+    // Advance with the scroll track while the stage stays below the header.
+    const bounds = section.getBoundingClientRect();
+    const stageHeight = stage.offsetHeight;
+    const track = Math.max(1, bounds.height - stageHeight);
+    const lead = stageHeight * .07;
+    const travelled = header.offsetHeight - bounds.top;
+    const progress = Math.min(1, Math.max(0, (travelled + lead) / (track + lead)));
+    if (progress === lastProgress) return;
+    lastProgress = progress;
+    section.style.setProperty("--photo-progress", progress);
+
+    const count = Math.floor(progress * words.length);
+    for (let i = Math.min(count, litCount); i < Math.max(count, litCount); i++) {
+      words[i].classList.toggle("lit", i < count);
+    }
+    litCount = count;
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
-  paint();
+  function applyMotionPreference() {
+    section.classList.toggle("is-animated", motion.matches);
+    schedule();
+  }
+  applyMotionPreference();
   window.addEventListener("scroll", schedule, {passive:true});
   window.addEventListener("resize", schedule);
-  preference.addEventListener("change", schedule);
+  window.addEventListener("pageshow", schedule);
+  motion.addEventListener("change", applyMotionPreference);
   document.fonts?.ready.then(schedule);
 }
 
@@ -161,7 +181,7 @@ function installEventForm(form) {
   });
 }
 
-const paragraph = document.querySelector(".reveal");
-if (paragraph) installWordReveal(paragraph);
+const atmosphere = document.querySelector(".atmosphere");
+if (atmosphere) installWordReveal(atmosphere);
 const eventForm = document.querySelector("#event-form");
 if (eventForm) installEventForm(eventForm);
