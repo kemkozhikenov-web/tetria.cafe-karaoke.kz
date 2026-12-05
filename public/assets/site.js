@@ -34,27 +34,60 @@ function installWordReveal(section) {
     node.replaceWith(fragment);
   }
 
-  const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 531px)");
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const wideScreen = window.matchMedia("(min-width: 721px)");
+  const rails = [...section.querySelectorAll(".photo-rail")];
+  const clamp = value => Math.min(1, Math.max(0, value));
   let frame = 0;
+  let measureNeeded = true;
+  let sceneHeight = 0;
+  let track = 0;
+  let paths = [];
   let litCount = 0;
   let inProgressWord;
   let lastProgress = null;
+
+  function measure() {
+    measureNeeded = false;
+    section.classList.toggle("is-animated", motion.matches);
+    section.classList.toggle("has-scene", motion.matches && wideScreen.matches);
+    sceneHeight = stage.clientHeight;
+    if (paragraph.offsetHeight > sceneHeight - 56) section.classList.remove("has-scene");
+    paths = [];
+    if (section.classList.contains("has-scene")) {
+      paths = rails.map((rail, index) => ({
+        rail,
+        start: sceneHeight * (index ? .53 : .73),
+        end: -rail.offsetHeight - 32
+      }));
+      track = Math.round(Math.max(sceneHeight * 2.25, ...paths.map(path => (path.start - path.end) * 1.03)));
+      section.style.setProperty("--scene-track", `${track}px`);
+    }
+    lastProgress = null;
+  }
+
   function paint() {
     frame = 0;
+    if (measureNeeded) measure();
     if (!motion.matches) return;
 
-    // Advance with the scroll track while the stage stays below the header.
-    const bounds = section.getBoundingClientRect();
-    const stageHeight = stage.offsetHeight;
-    const track = Math.max(1, bounds.height - stageHeight);
-    const lead = stageHeight * .07;
-    const travelled = header.offsetHeight - bounds.top;
-    const progress = Math.min(1, Math.max(0, (travelled + lead) / (track + lead)));
+    const headerHeight = header.offsetHeight;
+    let progress;
+    if (paths.length) {
+      progress = clamp((headerHeight - section.getBoundingClientRect().top) / track);
+      for (const {rail, start, end} of paths) {
+        rail.style.setProperty("--rail-y", `${start + (end - start) * progress}px`);
+      }
+    } else {
+      // In the flowing layout, finish the reveal while the last line is still in view.
+      const text = paragraph.getBoundingClientRect();
+      const available = document.documentElement.clientHeight - headerHeight;
+      progress = clamp((headerHeight + available * .87 - text.top) / (text.height + available * .19));
+    }
     if (progress === lastProgress) return;
     lastProgress = progress;
-    section.style.setProperty("--photo-progress", progress);
 
-    const position = progress * words.length;
+    const position = clamp(paths.length ? (progress - .015) / .93 : progress) * words.length;
     const count = Math.floor(position);
     const nextWord = words[count];
     if (inProgressWord !== nextWord) {
@@ -72,29 +105,32 @@ function installWordReveal(section) {
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
-  function applyMotionPreference() {
-    section.classList.toggle("is-animated", motion.matches);
+  function scheduleMeasure() {
+    measureNeeded = true;
     schedule();
   }
-  applyMotionPreference();
   window.addEventListener("scroll", schedule, {passive:true});
-  window.addEventListener("resize", schedule);
-  window.addEventListener("pageshow", schedule);
-  motion.addEventListener("change", applyMotionPreference);
-  document.fonts?.ready.then(schedule);
+  window.addEventListener("resize", scheduleMeasure);
+  window.addEventListener("pageshow", scheduleMeasure);
+  motion.addEventListener("change", scheduleMeasure);
+  document.fonts?.ready.then(scheduleMeasure);
+  const resize = new ResizeObserver(scheduleMeasure);
+  resize.observe(paragraph);
+  resize.observe(header);
+  paint();
 }
 
 function installAtmosphereFilms(section) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const films = new Map();
-  const headerHeight = document.querySelector(".site-head").offsetHeight;
+  const header = document.querySelector(".site-head");
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const film = films.get(entry.target);
       film.visible = entry.intersectionRatio >= 0.5;
       film.sync();
     }
-  }, {threshold: 0.5, rootMargin: `-${headerHeight}px 0px 0px 0px`});
+  }, {threshold: 0.5, rootMargin: `-${header.offsetHeight}px 0px 0px 0px`});
 
   for (const figure of section.querySelectorAll(".rail-film")) {
     const video = figure.querySelector("video");
@@ -119,6 +155,7 @@ function installAtmosphereFilms(section) {
     const film = {
       visible: false,
       sync() {
+        toggle.tabIndex = film.visible ? 0 : -1;
         const autoplay = autoplayAllowed && !reducedMotion.matches;
         if (film.visible && !document.hidden && !pausedByVisitor && (autoplay || requestedByVisitor)) {
           playFilm();
@@ -151,6 +188,7 @@ function installAtmosphereFilms(section) {
       if (requestedByVisitor) playFilm();
       else video.pause();
     });
+    toggle.tabIndex = -1;
     toggle.hidden = false;
     films.set(figure, film);
     observer.observe(figure);

@@ -84,14 +84,17 @@ def home_page():
                      f'<div class="card-image">{img}</div>'
                      f'<div class="card-title"><h3>{name}</h3>'
                      f'<span class="card-action">Смотреть меню {icon("arrow")}</span></div></a>')
+    rail_sizes = "(max-width:720px) 44vw, (max-width:1050px) 18vw, 212px"
     body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
                   address=escape(VENUE["address"]), map=LINKS["2ГИС"],
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
                   coffee=atmosphere_video("coffee", "Приготовление кофе"),
                   pasta=atmosphere_video("pasta", "Приготовление пасты"),
-                  party_toast=picture("", "party-toast", "Гости улыбаются и поднимают бокалы", "180px", (420, 720)),
-                  party_celebration=picture("", "party-celebration", "Гости танцуют в зале Tétria", "180px", (420, 720)),
+                  party_toast=picture("", "party-toast", "Гости улыбаются и поднимают бокалы", rail_sizes, (420, 720)),
+                  party_celebration=picture("", "party-celebration", "Гости танцуют в зале Tétria", rail_sizes, (420, 720)),
+                  party_pizza=picture("", "party-pizza", "Пицца и праздничная сервировка с надписью «Гуляем до утра»", rail_sizes, (420, 720)),
+                  party_group=picture("", "party-group", "Гости собрались за праздничным столом", rail_sizes, (420, 720)),
                   hall=picture("", "hall", "Роспись и светлые кресла в общем зале", "45vw"),
                   terrace=picture("", "terrace", "Панорамные окна террасы", "30vw"),
                   outside=picture("", "exterior", "Вход в Tétria с улицы", "(max-width:720px) 90vw, 40vw"))
