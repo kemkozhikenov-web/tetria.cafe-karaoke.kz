@@ -1,40 +1,44 @@
 <main id="main" tabindex="-1" class="vip-page">
   <div class="wrap">
     <a class="crumb" href="${root}index.html">$back На главную</a>
-    <section class="vip-intro" aria-labelledby="vip-title">
-      <div class="vip-copy">
-        <p class="overline">Караоке и банкеты</p>
-        <h1 id="vip-title" class="display">VIP-караоке зал</h1>
-        <p>Длинный стол для близких, мерцание огней и любимые песни. Проведите свой праздник в отдельном зале Tétria.</p>
-        <a class="solid-button" href="#request">Обсудить мероприятие $down</a>
-        <nav class="event-jumps" aria-label="На странице мероприятий">
-          <a href="#terrace">Терраса</a><a href="#new-year">Новогоднее меню</a>
-        </nav>
+    <section class="banquet-intro" aria-labelledby="vip-title">
+      <div class="banquet-copy">
+        <h1 id="vip-title" class="display">Банкеты в Tétria</h1>
+        <p>Отметьте день рождения, соберите семью или устройте вечер с коллегами за праздничным столом в Tétria.</p>
+        <ul class="banquet-spaces">
+          <li>Общий зал</li><li>Терраса</li><li>Отдельный VIP-зал с караоке</li>
+        </ul>
+        <p class="banquet-capacity">Ориентир по залам — 40–50 гостей. Лимит для выбранного зала и рассадки уточнит администратор.</p>
+        <div class="banquet-actions">
+          <a class="solid-button" href="#request">Обсудить мероприятие $down</a>
+          <a class="secondary-button" href="$wa" target="_blank" rel="noopener noreferrer">Написать в WhatsApp $external</a>
+        </div>
       </div>
       $banquet
     </section>
-    <div class="vip-gallery">$vip_gallery</div>
     <section class="event-section" id="terrace" aria-labelledby="event-terrace-title">
       <header class="event-section-heading">
         <h2 class="display" id="event-terrace-title">Праздники на <em>террасе</em></h2>
         <p>Праздничные столы у панорамных окон Tétria.</p>
       </header>
       <div class="terrace-gallery">$terrace_gallery</div>
-      <aside class="birthday-offer" aria-labelledby="birthday-title">
-        <div class="birthday-value"><span class="visually-hidden">Скидка </span>15%</div>
-        <div><h3 id="birthday-title">На день рождения</h3>
-        <p>На афише указана скидка для террасы. Условия и период действия уточняются.</p></div>
-        <a class="text-link" href="$wa" target="_blank" rel="noopener noreferrer">Уточнить в WhatsApp $external</a>
-      </aside>
     </section>
+    <aside class="birthday-poster">$birthday_poster</aside>
   </div>
   <section class="event-section event-season" id="new-year" aria-labelledby="new-year-title">
     <div class="wrap">
       <header class="event-section-heading">
-        <h2 class="display" id="new-year-title">Новогоднее меню</h2>
-        <p>Четыре сета на 10 человек. Доступность, даты и условия уточняются.</p>
+        <h2 class="display" id="new-year-title">Новогодние банкеты</h2>
+        <p>Доступность, даты и условия уточняются у администратора.</p>
       </header>
-      <div class="event-offers">$new_year_cards</div>
+      <div class="event-season-layout">
+        <div class="event-offers">$new_year_cards</div>
+        $corporate_poster
+      </div>
+      <details class="event-menu-text">
+        <summary>Составы новогодних меню</summary>
+        $new_year_text
+      </details>
       <p class="event-gift">На афише указан подарок «Дед Мороз со Снегурочкой». Условия участия уточняются.</p>
     </div>
   </section>
@@ -93,8 +97,17 @@
     </div>
   </section>
   <dialog class="event-photo-dialog" id="event-photo-dialog" aria-labelledby="event-photo-caption">
-    <form method="dialog"><button class="secondary-button" type="submit">Закрыть</button></form>
-    <figure><img alt=""><figcaption id="event-photo-caption"></figcaption></figure>
+    <div class="event-photo-toolbar">
+      <p id="event-photo-caption"></p>
+      <div class="event-photo-controls">
+        <button class="secondary-button" type="button" data-zoom="out" aria-label="Уменьшить">−</button>
+        <button class="secondary-button" type="button" data-zoom="in" aria-label="Увеличить">+</button>
+        <button class="secondary-button" type="button" data-photo-close aria-label="Закрыть" autofocus>×</button>
+      </div>
+    </div>
+    <div class="event-photo-viewport" tabindex="0" aria-label="Область просмотра изображения">
+      <div class="event-photo-canvas"><img alt="" draggable="false"></div>
+    </div>
   </dialog>
 </main>
 <script src="${root}assets/events.js" defer></script>

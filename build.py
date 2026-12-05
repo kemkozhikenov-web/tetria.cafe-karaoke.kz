@@ -152,14 +152,17 @@ def menu_page(slug, category):
     page(Path("menu") / slug / "index.html", f"{category} — Tétria", f"{category} кафе Tétria в Астане.", body, "menu")
 
 
-def event_photo(name, caption, hero=False):
-    sizes = "(max-width:720px) 90vw, 45vw" if hero else "(max-width:720px) 44vw, 25vw"
-    image = picture("../", name, caption, sizes)
+def event_media_link(full, caption, content, classes):
+    return (f'<a class="{classes} media-card" href="{full}" data-event-photo aria-haspopup="dialog" '
+            f'data-photo-caption="{escape(caption, quote=True)}" '
+            f'aria-label="{escape(f"Увеличить · {caption}", quote=True)}">{content}</a>')
+
+
+def event_photo(name, caption):
+    image = picture("../", name, caption, "(max-width:720px) 44vw, 25vw")
     full = f"../assets/images/{name}-840.webp"
-    classes = "event-image vip-photo media-card" if hero else "event-image media-card"
-    label = escape(f"Увеличить фото. {caption}", quote=True)
-    return (f'<a class="{classes}" href="{full}" data-event-photo aria-label="{label}">'
-            f'{image}<span class="event-enlarge">{icon("external")}</span></a>')
+    return event_media_link(full, caption, image + f'<span class="event-enlarge">{icon("external")}</span>',
+                            "event-image")
 
 
 def event_gallery(photos):
@@ -167,14 +170,23 @@ def event_gallery(photos):
                    for name, caption in photos)
 
 
+def event_poster(name, caption, width, height):
+    full = f"../assets/images/{name}.jpg"
+    image = (f'<img src="{full}" width="{width}" height="{height}" loading="lazy" decoding="async" '
+             f'alt="{escape(caption, quote=True)}">')
+    return event_media_link(full, caption, image + f'<span class="event-enlarge">{icon("external")}</span>',
+                            "event-image event-poster")
+
+
 def new_year_cards():
-    return "".join(
-        f'<a class="event-offer menu-card" href="menu/{offer["price"]}/index.html">'
-        f'<span class="event-offer-guests">На {offer["guests"]} человек</span>'
-        f'<strong>{tenge(offer["price"])}</strong>'
-        f'<span class="card-action">Смотреть состав {icon("arrow")}</span></a>'
-        for offer in EVENTS["new_year"]
-    )
+    cards = []
+    for offer in EVENTS["new_year"]:
+        budget = tenge(offer["price"])
+        content = (f'<span class="event-offer-label">Бюджет</span><strong>{budget}</strong>'
+                   f'<span class="card-action">Открыть меню {icon("external")}</span>')
+        cards.append(event_media_link(f'../assets/images/menu-{offer["price"]}.jpg',
+                                      f"Новогоднее меню · {budget}", content, "event-offer"))
+    return "".join(cards)
 
 
 def event_groups(groups):
@@ -214,12 +226,20 @@ def event_menu_pages():
 
 
 def vip_page():
-    body = render("karaoke.html", root="../", **ICONS, wa=LINKS["WhatsApp"],
-                  banquet=event_photo("banquet", "Праздничная сервировка в VIP-зале", hero=True),
-                  vip_gallery=event_gallery([
-                      ("dining", "Общий вид VIP-зала"),
-                      ("karaoke", "Вечернее освещение для караоке"),
-                  ]),
+    hero_image = "../assets/images/banquet-terrace.webp"
+    caption = "Праздничная сервировка на террасе Tétria"
+    photo = f'<img src="{hero_image}" width="543" height="695" fetchpriority="high" alt="{caption}">'
+    banquet = (f'<figure>{event_media_link(hero_image, caption, photo, "event-image banquet-photo")}'
+               f'<figcaption>Терраса Tétria</figcaption></figure>')
+    menu_text = "".join(
+        f'<details><summary>{tenge(offer["price"])} · На {offer["guests"]} человек</summary>'
+        f'<div class="event-menu-paper">{event_groups(offer["groups"])}</div></details>'
+        for offer in EVENTS["new_year"]
+    )
+    body = render("karaoke.html", root="../", **ICONS, wa=LINKS["WhatsApp"], banquet=banquet,
+                  birthday_poster=event_poster("birthday-discount-15", "Скидка 15% на день рождения на террасе", 738, 1311),
+                  corporate_poster=event_poster("corporate-events", "Афиша новогодних банкетов Tétria", 738, 1243),
+                  new_year_text=menu_text,
                   terrace_gallery=event_gallery([
                       ("event-hearts", "Стол с розовой сервировкой и шарами-сердцами"),
                       ("event-flowers", "Цветы и праздничная сервировка на террасе"),
