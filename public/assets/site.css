@@ -280,12 +280,32 @@ img{display:block;max-width:100%}
 .rail-green-toast{width:90%;aspect-ratio:470 / 556}
 .rail-terrace-toast{width:90%;aspect-ratio:485 / 706}
 .rail-portrait{width:90%;aspect-ratio:3 / 4}
-.rail-left .rail-photo{justify-self:start}
-.rail-left .rail-toast{justify-self:end}
-.rail-right .rail-photo{justify-self:end}
-.rail-right .rail-celebration{justify-self:start}
-.has-scene .rail-left .rail-photo:not(.rail-toast),.has-scene .rail-right .rail-celebration{left:-7px}
-.has-scene .rail-right .rail-photo:not(.rail-celebration),.has-scene .rail-left .rail-toast{left:7px}
+.photo-rail{--scatter-x:clamp(7px, 1.5vw, 22px)}
+.rail-left .rail-photo{
+  justify-self:start;
+  left:calc(-1 * var(--scatter-x));
+  transform:rotate(-5deg);
+}
+.rail-left .rail-toast{
+  justify-self:end;
+  left:var(--scatter-x);
+  transform:rotate(4deg);
+}
+.rail-left .rail-portrait{transform:rotate(-3deg)}
+.rail-right .rail-photo{
+  justify-self:end;
+  left:var(--scatter-x);
+  transform:rotate(5deg);
+}
+.rail-right .rail-celebration{
+  justify-self:start;
+  left:calc(-1 * var(--scatter-x));
+  transform:rotate(-4deg);
+}
+.rail-right .rail-portrait{transform:rotate(3deg)}
+@media(max-width:720px){
+  .photo-rail{--scatter-x:7px}
+}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .rail-photo:hover{z-index:2}
   .rail-photo:hover .rail-photo-frame{box-shadow:0 18px 36px #43311d38}
