@@ -459,8 +459,45 @@ if (atmosphere) {
     frameSelector: ".rail-photo-frame", tiltMax: 9, scale: 1.055, lift: -8,
   });
 }
+const editorialMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+
+// Like React Bits Split Text, each line gets its own delayed entrance.
+function installEditorialReveal(elements, {cinematic = false, trigger} = {}) {
+  if (!editorialMotion.matches || !elements.length) return;
+  const active = new Set();
+  const targets = Array.from(elements);
+  const observer = new IntersectionObserver(entries => {
+    const arriving = entries.filter(entry => entry.isIntersecting).map(entry => entry.target);
+    if (!arriving.length) return;
+    arriving.forEach(target => observer.unobserve(target));
+    const revealed = trigger ? targets : targets.filter(target => arriving.includes(target));
+    revealed.forEach((element, index) => {
+      const animation = element.animate(
+        [
+          {opacity: cinematic ? .2 : .15, translate: cinematic ? "0 21px" : "0 14px", scale: cinematic ? .965 : 1},
+          {opacity: 1, translate: "none", scale: "none"},
+        ],
+        {duration: cinematic ? 720 : 550, delay: index * (cinematic ? 125 : 85), easing: "cubic-bezier(.22,.68,.25,1)", fill: "backwards"}
+      );
+      active.add(animation);
+      const forget = () => active.delete(animation);
+      animation.addEventListener("finish", forget, {once:true});
+      animation.addEventListener("cancel", forget, {once:true});
+    });
+  }, {threshold: .12});
+  (trigger ? [trigger] : targets).forEach(target => observer.observe(target));
+  editorialMotion.addEventListener("change", () => {
+    if (editorialMotion.matches) return;
+    observer.disconnect();
+    active.forEach(animation => animation.cancel());
+  }, {once:true});
+}
+
 const menuCards = document.querySelector(".menu-cards");
-if (menuCards) installCardSpotlight(menuCards, ".menu-card");
+if (menuCards) {
+  installCardSpotlight(menuCards, ".menu-card");
+  installEditorialReveal(menuCards.querySelectorAll(".menu-card"), {cinematic:true});
+}
 const reviewRow = document.querySelector(".review-row");
 if (reviewRow) installCardSpotlight(reviewRow, ".review-card");
 
@@ -471,26 +508,34 @@ if (about) {
     copy.classList.toggle("is-in-view", entry.isIntersecting);
   }).observe(copy);
 
-  const photo = about.querySelector(".about-photo");
-  const frame = photo.querySelector(".about-photo-frame");
+  const gallery = about.querySelector(".about-gallery");
+  const photos = gallery.querySelectorAll(".about-photo");
+  const title = copy.querySelector("h2");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const touch = window.matchMedia("(hover: none)");
-  installPhotoTilt([photo], {
+  installPhotoTilt(photos, {
     frameSelector: ".about-photo-frame", tiltMax: 3.5, scale: 1.025, lift: -7,
   });
+  installEditorialReveal(title.children, {trigger:title});
+  installEditorialReveal(copy.querySelectorAll("p:not(.overline)"));
+  installEditorialReveal(photos, {cinematic:true, trigger:gallery});
+  installEditorialReveal(about.querySelectorAll(".about-signoff"));
 
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    observer.disconnect();
-    if (touch.matches && !reduced.matches) {
-      const reveal = frame.animate(
-        [{opacity: .72, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
-        {duration: 460, easing: "cubic-bezier(.22,.68,.25,1)"}
-      );
-      reduced.addEventListener("change", () => reveal.cancel(), {once: true});
-    }
-  }, {threshold: .15});
-  observer.observe(photo);
+  const booking = copy.querySelector(".about-booking");
+  const magnetic = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const resetMagnet = () => {
+    booking.style.removeProperty("--booking-x");
+    booking.style.removeProperty("--booking-y");
+  };
+  booking.addEventListener("pointermove", event => {
+    if (!magnetic.matches || event.pointerType === "touch") return;
+    const {x,y,width,height} = booking.getBoundingClientRect();
+    const offset = (cursor, edge, size, range) => Math.max(-range, Math.min(range, ((cursor - edge) / size - .5) * 2 * range));
+    booking.style.setProperty("--booking-x", `${offset(event.clientX, x, width, 6)}px`);
+    booking.style.setProperty("--booking-y", `${offset(event.clientY, y, height, 4)}px`);
+  }, {passive:true});
+  booking.addEventListener("pointerleave", resetMagnet);
+  booking.addEventListener("pointercancel", resetMagnet);
+  magnetic.addEventListener("change", resetMagnet);
 
   let raysRequested = false;
   const raysObserver = new IntersectionObserver(entries => {

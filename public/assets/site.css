@@ -440,7 +440,53 @@ img{display:block;max-width:100%}
   color:var(--about-brown);
   background:
     radial-gradient(ellipse at 96% 0%, color-mix(in srgb, var(--about-sun) 22%, transparent), transparent 58%),
-    linear-gradient(150deg, var(--about-cream) 62%, color-mix(in srgb, var(--about-peach) 16%, var(--about-cream)));
+    url("images/about-plaster.webp") repeat,
+    linear-gradient(140deg, var(--about-cream) 40%, color-mix(in srgb, var(--about-beige) 48%, var(--about-cream)));
+}
+.about::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 1% auto;
+  width:clamp(180px,26vw,360px);
+  aspect-ratio:4/5;
+  background:url("mark.svg") center/contain no-repeat;
+  opacity:.035;
+  pointer-events:none;
+}
+.about-botanicals {
+  position:absolute;
+  inset:0;
+  overflow:clip;
+  color:var(--about-brown);
+  pointer-events:none;
+}
+.about-botanicals .icon {
+  position:absolute;
+  width:clamp(190px,36vw,510px);
+  height:auto;
+  opacity:.09;
+}
+.about-botanicals .icon:first-child {
+  inset:7% auto auto -11%;
+  rotate:61deg;
+  filter:blur(2px);
+}
+.about-botanicals .icon:last-child {
+  inset:auto -10% 14% auto;
+  rotate:-21deg;
+  filter:blur(1px);
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .about-botanicals {
+      animation:about-botanical-drift linear both;
+      animation-timeline:view();
+    }
+    @keyframes about-botanical-drift {
+      from {translate:0 -18px}
+      to {translate:0 18px}
+    }
+  }
 }
 .about-rays {
   position:absolute;
@@ -451,18 +497,19 @@ img{display:block;max-width:100%}
 .about-inner {
   position:relative;
   display:grid;
-  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
   align-items:center;
-  gap:clamp(26px,4vw,48px) clamp(32px,8vw,120px);
-  max-width:1090px;
-  padding-block:clamp(58px,8vw,116px);
+  gap:clamp(42px,5.4vw,78px) clamp(22px,3.4vw,50px);
+  width:min(1280px,92%);
+  padding-block:clamp(56px,7vw,100px) clamp(48px,6vw,86px);
 }
 .about-copy h2 {
   margin:14px 0 clamp(23px,3vw,38px);
-  font-size:clamp(64px,5.55vw,80px);
-  line-height:1;
+  font-size:clamp(55px,5.85vw,84px);
+  line-height:.98;
   text-wrap:balance;
 }
+.about-copy h2>span {display:block}
 .about-copy h2 em,.about-copy .overline {color:var(--about-brown)}
 .about-copy>p:not(.overline) {
   max-width:49ch;
@@ -476,27 +523,20 @@ img{display:block;max-width:100%}
 @supports (background-clip:text) and (color:color-mix(in srgb, black, white)) {
   @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
     .about-copy.is-in-view .about-shine {
-      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 9%);
+      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 24%);
       background:linear-gradient(110deg, var(--about-brown) 42%, var(--about-glint) 50%, var(--about-brown) 58%) 100% 0 / 250% 100% no-repeat;
       background-clip:text;
       color:transparent;
-      animation:about-shiny-text 16s cubic-bezier(.37,0,.63,1) infinite;
-    }
-    .about-copy.is-in-view h2 .about-shine {
-      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 15%);
-    }
-    .about-copy.is-in-view h2 em.about-shine {
-      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 24%);
+      animation:about-shiny-text 22s cubic-bezier(.37,0,.63,1) infinite;
     }
     @keyframes about-shiny-text {
-      0%,15% {background-position:100% 0}
-      58%,100% {background-position:0 0}
+      0%,16% {background-position:100% 0}
+      46%,100% {background-position:0 0}
     }
   }
 }
 .about .about-booking {
-  grid-column:1/-1;
-  justify-self:center;
+  margin-top:clamp(24px,3vw,38px);
   min-height:56px;
   padding:14px clamp(17px,3vw,32px);
   gap:clamp(10px,2vw,22px);
@@ -516,10 +556,42 @@ img{display:block;max-width:100%}
   .about .about-booking:active {transform:scale(.985)}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .about .about-booking:hover:not(:active) {transform:translateY(-3px) scale(1.015);box-shadow:0 12px 24px #70483a38}
+  .about .about-booking:hover:not(:active) {transform:translate(var(--booking-x,0px), calc(var(--booking-y,0px) - 4px)) scale(1.015);box-shadow:0 12px 24px #70483a38}
   .about .about-booking:hover .icon {transform:translateX(4px)}
 }
-.about-photo {width:min(100%,368px);margin-inline:auto}
+.about-gallery {
+  position:relative;
+  width:min(100%,650px);
+  margin-inline:auto;
+  padding-bottom:9%;
+}
+.about-photo {position:relative;width:100%}
+.about-photo--main {width:min(62%,346px);margin-inline:auto;rotate:2deg}
+.about-photo--breakfast,.about-photo--roses {position:absolute;bottom:3%;width:min(39%,236px)}
+.about-photo--breakfast {left:2%;rotate:-5deg}
+.about-photo--roses {right:1%;bottom:1%;width:min(35%,213px);rotate:4deg}
+.about-photo:hover {z-index:1}
+.about-signoff {
+  grid-column:1/-1;
+  text-align:center;
+  color:#885442;
+  font:italic 500 clamp(27px,3.2vw,45px)/1.15 var(--serif);
+  text-wrap:balance;
+}
+.about-signoff-mark {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:14px;
+  margin-bottom:12px;
+}
+.about-signoff-mark::before,.about-signoff-mark::after {
+  content:"";
+  width:clamp(22px,5vw,65px);
+  height:1px;
+  background:var(--about-terracotta);
+}
+.about-signoff-mark img {opacity:.82}
 .about-photo-frame {
   padding:clamp(6px,1vw,12px);
   border:1px solid color-mix(in srgb, var(--about-terracotta) 55%, var(--about-beige));
@@ -536,7 +608,8 @@ img{display:block;max-width:100%}
   .about-inner {grid-template-columns:minmax(0,1fr);gap:30px;padding-block:48px}
   .about-copy h2 {font-size:clamp(36px,10vw,44px)}
   .about-copy>p:not(.overline) {font-size:clamp(16px,4.35vw,18px)}
-  .about-photo {width:min(100%,340px)}
+  .about-gallery {width:min(100%,460px)}
+  .about-signoff {margin-top:6px}
 }
 .request-copy h2{margin:18px 0 25px}.vip-copy>p:not(.overline),.request-copy>p:not(.overline){color:var(--muted);max-width:54ch;line-height:1.7;text-wrap:pretty}
 .text-link,.crumb{display:inline-flex;align-items:center;gap:9px;color:var(--terra);font-weight:500;font-size:14px;min-height:44px}
