@@ -234,25 +234,108 @@ function installEventCalendar(input, localToday) {
 
 function installEventGallery(dialog) {
   const image = dialog.querySelector("img");
-  const caption = dialog.querySelector("figcaption");
+  const caption = dialog.querySelector("#event-photo-caption");
+  const viewport = dialog.querySelector(".event-photo-viewport");
+  const canvas = dialog.querySelector(".event-photo-canvas");
+  const zoomOut = dialog.querySelector('[data-zoom="out"]');
+  const zoomIn = dialog.querySelector('[data-zoom="in"]');
+  const close = dialog.querySelector("[data-photo-close]");
+  const maxScale = 4;
   let opener;
+  let closing = false;
+  let scale = 1;
+  let pinch;
+
+  function resizeImage(nextScale, point) {
+    if (!image.naturalWidth) return;
+    const view = viewport.getBoundingClientRect();
+    const oldImage = image.getBoundingClientRect();
+    const anchor = point ?? {x: view.left + view.width / 2, y: view.top + view.height / 2};
+    const relativeX = oldImage.width ? (anchor.x - oldImage.left) / oldImage.width : .5;
+    const relativeY = oldImage.height ? (anchor.y - oldImage.top) / oldImage.height : .5;
+    const padding = getComputedStyle(canvas);
+    const fitWidth = view.width - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+    const fitHeight = view.height - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+    const fit = Math.min(fitWidth / image.naturalWidth, fitHeight / image.naturalHeight, 1);
+    scale = Math.min(maxScale, Math.max(1, nextScale));
+    image.width = Math.round(image.naturalWidth * fit * scale);
+    image.height = Math.round(image.naturalHeight * fit * scale);
+    const newImage = image.getBoundingClientRect();
+    viewport.scrollLeft += newImage.left + relativeX * newImage.width - anchor.x;
+    viewport.scrollTop += newImage.top + relativeY * newImage.height - anchor.y;
+    zoomOut.disabled = scale <= 1;
+    zoomIn.disabled = scale >= maxScale;
+  }
+
+  function touchDistance(touches) {
+    return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+  }
+
+  async function dismiss() {
+    if (closing) return;
+    closing = true;
+    dialog.classList.remove("is-visible");
+    await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished));
+    dialog.close();
+  }
+
   document.querySelector(".vip-page").addEventListener("click", event => {
     const link = event.target.closest("[data-event-photo]");
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
         || event.shiftKey || event.altKey || typeof dialog.showModal !== "function") return;
     event.preventDefault();
     opener = link;
-    caption.textContent = link.querySelector("img").alt;
-    image.alt = caption.textContent;
-    image.src = link.href;
+    caption.textContent = link.dataset.photoCaption;
+    image.hidden = true;
+    zoomIn.disabled = zoomOut.disabled = true;
     dialog.showModal();
+    dialog.getBoundingClientRect();
+    dialog.classList.add("is-visible");
+    image.src = link.href;
+  });
+  image.addEventListener("load", () => {
+    image.hidden = false;
+    resizeImage(1);
+  });
+  zoomIn.addEventListener("click", () => resizeImage(scale + .75));
+  zoomOut.addEventListener("click", () => resizeImage(scale - .75));
+  close.addEventListener("click", dismiss);
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    dismiss();
   });
   dialog.addEventListener("click", event => {
-    if (event.target === dialog) dialog.close();
+    if (!event.target.closest("button, img")) dismiss();
+  });
+  viewport.addEventListener("touchstart", event => {
+    if (event.touches.length !== 2) return;
+    const distance = touchDistance(event.touches);
+    if (!distance) return;
+    event.preventDefault();
+    pinch = {distance, scale};
+  }, {passive: false});
+  viewport.addEventListener("touchmove", event => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault();
+    const [first, second] = event.touches;
+    resizeImage(pinch.scale * touchDistance(event.touches) / pinch.distance, {
+      x: (first.clientX + second.clientX) / 2,
+      y: (first.clientY + second.clientY) / 2,
+    });
+  }, {passive: false});
+  for (const name of ["touchend", "touchcancel"]) {
+    viewport.addEventListener(name, () => { pinch = null; });
+  }
+  window.addEventListener("resize", () => {
+    if (dialog.open) resizeImage(scale);
   });
   dialog.addEventListener("close", () => {
+    closing = false;
+    pinch = null;
     image.removeAttribute("src");
-    opener?.focus({preventScroll:true});
+    image.removeAttribute("width");
+    image.removeAttribute("height");
+    opener?.focus({preventScroll: true});
   });
 }
 
