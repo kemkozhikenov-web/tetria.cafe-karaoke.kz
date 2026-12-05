@@ -21,11 +21,17 @@ def icon(name, extra=""):
     return f'<svg class="icon {extra}" aria-hidden="true" focusable="false"><use href="#i-{name}"></use></svg>'
 
 
-def picture(prefix, name, alt, sizes):
+def picture(prefix, name, alt, sizes, widths=(420, 840)):
     base = f"{prefix}assets/images/{name}"
-    return (f'<img loading="lazy" decoding="async" src="{base}-840.webp" '
-            f'srcset="{base}-420.webp 420w, {base}-840.webp 840w" '
+    small, large = widths
+    return (f'<img loading="lazy" decoding="async" src="{base}-{large}.webp" '
+            f'srcset="{base}-{small}.webp {small}w, {base}-{large}.webp {large}w" '
             f'sizes="{sizes}" alt="{escape(alt, quote=True)}">')
+
+
+def atmosphere_video(name, label):
+    return render("atmosphere-video.html", name=name, label=escape(label, quote=True),
+                  play=icon("video-play"), pause=icon("video-pause"))
 
 
 VENUE = read_json("venue.json")
@@ -82,11 +88,10 @@ def home_page():
                   address=escape(VENUE["address"]), map=LINKS["2ГИС"],
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
-                  intro_left=picture("", "morning", "Круассан и кофе за столиком Tétria", "(max-width:720px) 42vw, 22vw"),
-                  intro_left_next=picture("", "sharing", "Сервировка общего стола", "(max-width:720px) 42vw, 17vw"),
-                  intro_right=picture("", "service", "Сервированные столики у светлых штор", "(max-width:720px) 42vw, 22vw"),
-                  intro_right_next=picture("", "terrace", "Светлые шторы у панорамных окон террасы", "(max-width:720px) 42vw, 17vw"),
-                  menu_background=picture("", "hall", "", "100vw"),
+                  coffee=atmosphere_video("coffee", "Приготовление кофе"),
+                  pasta=atmosphere_video("pasta", "Приготовление пасты"),
+                  party_toast=picture("", "party-toast", "Гости улыбаются и поднимают бокалы", "180px", (420, 720)),
+                  party_celebration=picture("", "party-celebration", "Гости танцуют в зале Tétria", "180px", (420, 720)),
                   hall=picture("", "hall", "Роспись и светлые кресла в общем зале", "45vw"),
                   terrace=picture("", "terrace", "Панорамные окна террасы", "30vw"),
                   outside=picture("", "exterior", "Вход в Tétria с улицы", "(max-width:720px) 90vw, 40vw"))

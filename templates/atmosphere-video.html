@@ -1,0 +1,9 @@
+<figure class="rail-film">
+  <img class="rail-film__poster" src="assets/video/atmosphere-${name}.webp"
+       width="360" height="640" loading="lazy" decoding="async" alt="$label">
+  <video class="rail-film__video" width="450" height="800" muted playsinline loop preload="none"
+         data-src="assets/video/atmosphere-${name}.mp4" aria-label="$label" hidden></video>
+  <button class="rail-film__toggle" type="button" aria-label="Воспроизвести: $label" hidden>
+    <span class="rail-film__play">$play</span><span class="rail-film__pause">$pause</span>
+  </button>
+</figure>

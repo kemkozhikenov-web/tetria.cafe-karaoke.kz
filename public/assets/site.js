@@ -84,6 +84,85 @@ function installWordReveal(section) {
   document.fonts?.ready.then(schedule);
 }
 
+function installAtmosphereFilms(section) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const films = new Map();
+  const headerHeight = document.querySelector(".site-head").offsetHeight;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const film = films.get(entry.target);
+      film.visible = entry.intersectionRatio >= 0.5;
+      film.sync();
+    }
+  }, {threshold: 0.5, rootMargin: `-${headerHeight}px 0px 0px 0px`});
+
+  for (const figure of section.querySelectorAll(".rail-film")) {
+    const video = figure.querySelector("video");
+    const poster = figure.querySelector("img");
+    const toggle = figure.querySelector("button");
+    const label = video.getAttribute("aria-label");
+    let requestedByVisitor = false;
+    let autoplayAllowed = !navigator.connection?.saveData;
+    let pausedByVisitor = false;
+
+    async function playFilm() {
+      if (!video.paused) return;
+      if (!video.hasAttribute("src")) video.src = video.dataset.src;
+      if (video.error) video.load();
+      try {
+        await video.play();
+      } catch (error) {
+        if (error.name !== "AbortError") autoplayAllowed = false;
+      }
+    }
+
+    const film = {
+      visible: false,
+      sync() {
+        const autoplay = autoplayAllowed && !reducedMotion.matches;
+        if (film.visible && !document.hidden && !pausedByVisitor && (autoplay || requestedByVisitor)) {
+          playFilm();
+        } else {
+          video.pause();
+        }
+      }
+    };
+    video.muted = true;
+    video.addEventListener("playing", () => {
+      video.hidden = false;
+      poster.hidden = true;
+      figure.classList.add("is-playing");
+      toggle.setAttribute("aria-label", `Пауза: ${label}`);
+    });
+    video.addEventListener("pause", () => {
+      figure.classList.remove("is-playing");
+      toggle.setAttribute("aria-label", `Воспроизвести: ${label}`);
+    });
+    video.addEventListener("error", () => {
+      video.hidden = true;
+      poster.hidden = false;
+      autoplayAllowed = false;
+      figure.classList.remove("is-playing");
+      toggle.setAttribute("aria-label", `Повторить загрузку: ${label}`);
+    });
+    toggle.addEventListener("click", () => {
+      pausedByVisitor = !video.paused;
+      requestedByVisitor = !pausedByVisitor;
+      if (requestedByVisitor) playFilm();
+      else video.pause();
+    });
+    toggle.hidden = false;
+    films.set(figure, film);
+    observer.observe(figure);
+  }
+
+  function syncFilms() {
+    for (const film of films.values()) film.sync();
+  }
+  document.addEventListener("visibilitychange", syncFilms);
+  reducedMotion.addEventListener("change", syncFilms);
+}
+
 function installCardSpotlight(grid) {
   const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   grid.addEventListener("pointermove", event => {
@@ -363,7 +442,10 @@ function installBrandIntro(player) {
 const brandIntro = document.querySelector(".brand-intro");
 if (brandIntro) installBrandIntro(brandIntro);
 const atmosphere = document.querySelector(".atmosphere");
-if (atmosphere) installWordReveal(atmosphere);
+if (atmosphere) {
+  installWordReveal(atmosphere);
+  installAtmosphereFilms(atmosphere);
+}
 const menuCards = document.querySelector(".menu-cards");
 if (menuCards) installCardSpotlight(menuCards);
 const eventForm = document.querySelector("#event-form");
