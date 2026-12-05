@@ -120,6 +120,84 @@ function installWordReveal(section) {
   paint();
 }
 
+function installAtmospherePhotoTilt(section) {
+  const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const clamp = value => Math.min(1, Math.max(0, value));
+  const tiltMax = 9;
+
+  // Pointer mapping and spring integration adapted from React Bits Holo Card (David Haz).
+  // https://github.com/DavidHDev/react-bits/blob/main/src/content/Components/HoloCard/HoloCard.jsx
+  for (const card of section.querySelectorAll(".rail-photo")) {
+    const face = card.querySelector(".rail-photo-frame");
+    const resting = [0, 0, 1, 0];
+    const values = resting.slice();
+    const velocities = [0, 0, 0, 0];
+    const stiffness = [150, 150, 320, 320];
+    const damping = [16, 16, 30, 30];
+    let targets = resting;
+    let frame = 0;
+    let last = 0;
+
+    function tick(now) {
+      frame = 0;
+      const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
+      last = now;
+      const steps = Math.ceil(dt / (1 / 240));
+      const step = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        for (let axis = 0; axis < values.length; axis++) {
+          velocities[axis] += ((targets[axis] - values[axis]) * stiffness[axis] - velocities[axis] * damping[axis]) * step;
+          values[axis] += velocities[axis] * step;
+        }
+      }
+      const settled = values.every((value, axis) => Math.abs(value - targets[axis]) < .001 && Math.abs(velocities[axis]) < .01);
+      if (settled) {
+        values.splice(0, values.length, ...targets);
+        velocities.fill(0);
+      }
+      const [tiltX, tiltY, scale, lift] = values;
+      face.style.transform = settled && targets === resting ? "" :
+        `perspective(1100px) translateY(${lift}px) scale(${scale}) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      if (!settled) frame = requestAnimationFrame(tick);
+    }
+
+    function wake() {
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function track(event) {
+      if (!motion.matches || event.pointerType === "touch") return;
+      const rect = card.getBoundingClientRect();
+      const x = clamp((event.clientX - rect.left) / rect.width);
+      const y = clamp((event.clientY - rect.top) / rect.height);
+      targets = [(0.5 - y) * 2 * tiltMax, (x - 0.5) * 2 * tiltMax, 1.055, -8];
+      wake();
+    }
+
+    function leave() {
+      if (targets === resting) return;
+      targets = resting;
+      wake();
+    }
+
+    card.addEventListener("pointerenter", track);
+    card.addEventListener("pointermove", track, {passive:true});
+    card.addEventListener("pointerleave", leave);
+    card.addEventListener("pointercancel", leave);
+    motion.addEventListener("change", () => {
+      if (motion.matches) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      targets = resting;
+      values.splice(0, values.length, ...resting);
+      velocities.fill(0);
+      face.style.removeProperty("transform");
+    });
+  }
+}
+
 function installAtmosphereFilms(section) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const films = new Map();
@@ -378,6 +456,7 @@ const atmosphere = document.querySelector(".atmosphere");
 if (atmosphere) {
   installWordReveal(atmosphere);
   installAtmosphereFilms(atmosphere);
+  installAtmospherePhotoTilt(atmosphere);
 }
 const menuCards = document.querySelector(".menu-cards");
 if (menuCards) installCardSpotlight(menuCards, ".menu-card");

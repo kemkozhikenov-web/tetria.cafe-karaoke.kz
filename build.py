@@ -95,6 +95,8 @@ def home_page():
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
                   coffee=atmosphere_video("coffee", "Приготовление кофе"),
                   pasta=atmosphere_video("pasta", "Приготовление пасты"),
+                  green_toast=picture("", "party-green-toast", "Гости поднимают бокалы с зелёными напитками", rail_sizes, (420, 470)),
+                  terrace_toast=picture("", "party-terrace-toast", "Гости поднимают бокалы за праздничным столом на светлой террасе", rail_sizes, (420, 485)),
                   party_toast=picture("", "party-toast", "Гости улыбаются и поднимают бокалы", rail_sizes, (420, 720)),
                   party_celebration=picture("", "party-celebration", "Гости танцуют в зале Tétria", rail_sizes, (420, 720)),
                   party_pizza=picture("", "party-pizza", "Пицца и праздничная сервировка с надписью «Гуляем до утра»", rail_sizes, (420, 720)),
