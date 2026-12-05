@@ -453,14 +453,72 @@ img{display:block;max-width:100%}
   display:grid;
   grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
   align-items:center;
-  gap:clamp(32px,8vw,120px);
+  gap:clamp(26px,4vw,48px) clamp(32px,8vw,120px);
   max-width:1090px;
   padding-block:clamp(58px,8vw,116px);
 }
-.about-copy h2 {margin:14px 0 clamp(20px,3vw,32px);text-wrap:balance}
+.about-copy h2 {
+  margin:14px 0 clamp(23px,3vw,38px);
+  font-size:clamp(64px,5.55vw,80px);
+  line-height:1;
+  text-wrap:balance;
+}
 .about-copy h2 em,.about-copy .overline {color:var(--about-brown)}
-.about-copy>p:not(.overline) {max-width:52ch;line-height:1.72;text-wrap:pretty}
-.about-copy>p+p {margin-top:clamp(14px,2vw,20px)}
+.about-copy>p:not(.overline) {
+  max-width:49ch;
+  font-size:clamp(19px,1.45vw,22px);
+  line-height:1.6;
+  text-wrap:pretty;
+}
+.about-copy>p+p {margin-top:clamp(16px,2vw,24px)}
+/* Gradient clipped to the glyphs and the single band sweep follow React Bits Shiny Text.
+   https://github.com/DavidHDev/react-bits/blob/8f6effa3f407113cc75ad63c2ce52ae3c2689624/src/content/TextAnimations/ShinyText/ShinyText.jsx */
+@supports (background-clip:text) and (color:color-mix(in srgb, black, white)) {
+  @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    .about-copy.is-in-view .about-shine {
+      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 9%);
+      background:linear-gradient(110deg, var(--about-brown) 42%, var(--about-glint) 50%, var(--about-brown) 58%) 100% 0 / 250% 100% no-repeat;
+      background-clip:text;
+      color:transparent;
+      animation:about-shiny-text 16s cubic-bezier(.37,0,.63,1) infinite;
+    }
+    .about-copy.is-in-view h2 .about-shine {
+      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 15%);
+    }
+    .about-copy.is-in-view h2 em.about-shine {
+      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 24%);
+    }
+    @keyframes about-shiny-text {
+      0%,15% {background-position:100% 0}
+      58%,100% {background-position:0 0}
+    }
+  }
+}
+.about .about-booking {
+  grid-column:1/-1;
+  justify-self:center;
+  min-height:56px;
+  padding:14px clamp(17px,3vw,32px);
+  gap:clamp(10px,2vw,22px);
+  font-size:clamp(16px,1.4vw,18px);
+  border-color:#884a3a;
+  background:#884a3a;
+  color:var(--about-cream);
+  box-shadow:0 6px 16px #70483a25;
+}
+.about .about-booking:is(:hover,:focus-visible) {background:var(--about-brown)}
+.about-booking:focus-visible {outline-color:var(--about-brown);outline-offset:5px}
+.about .about-booking:active {background:#64382c;box-shadow:0 2px 6px #70483a28}
+@media (prefers-reduced-motion:no-preference) {
+  .about-booking,.about-booking .icon {
+    transition:transform .32s cubic-bezier(.22,.68,.25,1), background-color .32s, box-shadow .32s;
+  }
+  .about .about-booking:active {transform:scale(.985)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .about .about-booking:hover:not(:active) {transform:translateY(-3px) scale(1.015);box-shadow:0 12px 24px #70483a38}
+  .about .about-booking:hover .icon {transform:translateX(4px)}
+}
 .about-photo {width:min(100%,368px);margin-inline:auto}
 .about-photo-frame {
   padding:clamp(6px,1vw,12px);
@@ -476,6 +534,8 @@ img{display:block;max-width:100%}
 }
 @media(max-width:720px) {
   .about-inner {grid-template-columns:minmax(0,1fr);gap:30px;padding-block:48px}
+  .about-copy h2 {font-size:clamp(36px,10vw,44px)}
+  .about-copy>p:not(.overline) {font-size:clamp(16px,4.35vw,18px)}
   .about-photo {width:min(100%,340px)}
 }
 .request-copy h2{margin:18px 0 25px}.vip-copy>p:not(.overline),.request-copy>p:not(.overline){color:var(--muted);max-width:54ch;line-height:1.7;text-wrap:pretty}

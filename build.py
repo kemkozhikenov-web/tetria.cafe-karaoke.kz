@@ -3,6 +3,7 @@ import json
 from html import escape
 from pathlib import Path
 from string import Template
+from urllib.parse import urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
@@ -89,7 +90,11 @@ def home_page():
                      f'<div class="card-title"><h3>{name}</h3>'
                      f'<span class="card-action">Смотреть меню {icon("arrow")}</span></div></a>')
     rail_sizes = "(max-width:720px) 44vw, (max-width:1050px) 18vw, 212px"
+    booking_message = "Здравствуйте! Хотелось бы забронировать столик в Tétria. Подскажите, пожалуйста, есть ли свободные места?"
+    whatsapp = urlsplit(LINKS["WhatsApp"])
+    booking_url = whatsapp._replace(query=urlencode({"text": booking_message})).geturl()
     body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
+                  booking_url=escape(booking_url, quote=True),
                   address=escape(VENUE["address"]), map=LINKS["2ГИС"], whatsapp=LINKS["WhatsApp"],
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
