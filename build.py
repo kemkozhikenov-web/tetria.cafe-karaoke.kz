@@ -101,8 +101,6 @@ def home_page():
                   party_celebration=picture("", "party-celebration", "Гости танцуют в зале Tétria", rail_sizes, (420, 720)),
                   party_pizza=picture("", "party-pizza", "Пицца и праздничная сервировка с надписью «Гуляем до утра»", rail_sizes, (420, 720)),
                   party_group=picture("", "party-group", "Гости собрались за праздничным столом", rail_sizes, (420, 720)),
-                  hall=picture("", "hall", "Роспись и светлые кресла в общем зале", "45vw"),
-                  terrace=picture("", "terrace", "Панорамные окна террасы", "30vw"),
                   outside=picture("", "exterior", "Вход в Tétria с улицы", "(max-width:720px) 90vw, 40vw"))
     page(Path("index.html"), "Tétria — кафе, терраса и VIP-караоке в Астане",
          "Кафе Tétria на улице Акмешит в Астане. Меню, завтраки, терраса и отдельный VIP-караоке зал.", body)

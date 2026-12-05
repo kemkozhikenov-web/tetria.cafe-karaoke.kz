@@ -120,15 +120,14 @@ function installWordReveal(section) {
   paint();
 }
 
-function installAtmospherePhotoTilt(section) {
+function installPhotoTilt(cards, {frameSelector, tiltMax, scale, lift}) {
   const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   const clamp = value => Math.min(1, Math.max(0, value));
-  const tiltMax = 9;
 
   // Pointer mapping and spring integration adapted from React Bits Holo Card (David Haz).
   // https://github.com/DavidHDev/react-bits/blob/main/src/content/Components/HoloCard/HoloCard.jsx
-  for (const card of section.querySelectorAll(".rail-photo")) {
-    const face = card.querySelector(".rail-photo-frame");
+  for (const card of cards) {
+    const face = card.querySelector(frameSelector);
     const resting = [0, 0, 1, 0];
     const values = resting.slice();
     const velocities = [0, 0, 0, 0];
@@ -172,7 +171,7 @@ function installAtmospherePhotoTilt(section) {
       const rect = card.getBoundingClientRect();
       const x = clamp((event.clientX - rect.left) / rect.width);
       const y = clamp((event.clientY - rect.top) / rect.height);
-      targets = [(0.5 - y) * 2 * tiltMax, (x - 0.5) * 2 * tiltMax, 1.055, -8];
+      targets = [(0.5 - y) * 2 * tiltMax, (x - 0.5) * 2 * tiltMax, scale, lift];
       wake();
     }
 
@@ -456,9 +455,51 @@ const atmosphere = document.querySelector(".atmosphere");
 if (atmosphere) {
   installWordReveal(atmosphere);
   installAtmosphereFilms(atmosphere);
-  installAtmospherePhotoTilt(atmosphere);
+  installPhotoTilt(atmosphere.querySelectorAll(".rail-photo"), {
+    frameSelector: ".rail-photo-frame", tiltMax: 9, scale: 1.055, lift: -8,
+  });
 }
 const menuCards = document.querySelector(".menu-cards");
 if (menuCards) installCardSpotlight(menuCards, ".menu-card");
 const reviewRow = document.querySelector(".review-row");
 if (reviewRow) installCardSpotlight(reviewRow, ".review-card");
+
+const about = document.querySelector(".about");
+if (about) {
+  const photo = about.querySelector(".about-photo");
+  const frame = photo.querySelector(".about-photo-frame");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = window.matchMedia("(hover: none)");
+  installPhotoTilt([photo], {
+    frameSelector: ".about-photo-frame", tiltMax: 3.5, scale: 1.025, lift: -7,
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (touch.matches && !reduced.matches) {
+      const reveal = frame.animate(
+        [{opacity: .72, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
+        {duration: 460, easing: "cubic-bezier(.22,.68,.25,1)"}
+      );
+      reduced.addEventListener("change", () => reveal.cancel(), {once: true});
+    }
+  }, {threshold: .15});
+  observer.observe(photo);
+
+  let raysRequested = false;
+  const raysObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting) || reduced.matches) return;
+    raysObserver.disconnect();
+    raysRequested = true;
+    import("./about-side-rays.js").then(({installSideRays}) => installSideRays(about)).catch(error => {
+      console.warn("Side Rays could not start:", error);
+    });
+  });
+  function syncRayLoading() {
+    if (reduced.matches) raysObserver.disconnect();
+    else if (!raysRequested) raysObserver.observe(about);
+  }
+  syncRayLoading();
+  reduced.addEventListener("change", syncRayLoading);
+}
