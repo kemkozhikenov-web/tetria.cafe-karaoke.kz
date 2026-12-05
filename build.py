@@ -86,7 +86,7 @@ def home_page():
                      f'<span class="card-action">Смотреть меню {icon("arrow")}</span></div></a>')
     rail_sizes = "(max-width:720px) 44vw, (max-width:1050px) 18vw, 212px"
     body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
-                  address=escape(VENUE["address"]), map=LINKS["2ГИС"],
+                  address=escape(VENUE["address"]), map=LINKS["2ГИС"], whatsapp=LINKS["WhatsApp"],
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
                   coffee=atmosphere_video("coffee", "Приготовление кофе"),
