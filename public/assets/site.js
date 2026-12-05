@@ -37,6 +37,7 @@ function installWordReveal(section) {
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 531px)");
   let frame = 0;
   let litCount = 0;
+  let inProgressWord;
   let lastProgress = null;
   function paint() {
     frame = 0;
@@ -53,10 +54,19 @@ function installWordReveal(section) {
     lastProgress = progress;
     section.style.setProperty("--photo-progress", progress);
 
-    const count = Math.floor(progress * words.length);
+    const position = progress * words.length;
+    const count = Math.floor(position);
+    const nextWord = words[count];
+    if (inProgressWord !== nextWord) {
+      inProgressWord?.style.removeProperty("--word-reveal");
+      inProgressWord = nextWord;
+    }
     for (let i = Math.min(count, litCount); i < Math.max(count, litCount); i++) {
       words[i].classList.toggle("lit", i < count);
     }
+    const fraction = position - count;
+    const brightness = fraction * fraction * (3 - 2 * fraction);
+    nextWord?.style.setProperty("--word-reveal", `${brightness * 100}%`);
     litCount = count;
   }
   function schedule() {
@@ -72,6 +82,18 @@ function installWordReveal(section) {
   window.addEventListener("pageshow", schedule);
   motion.addEventListener("change", applyMotionPreference);
   document.fonts?.ready.then(schedule);
+}
+
+function installCardSpotlight(grid) {
+  const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  grid.addEventListener("pointermove", event => {
+    if (!motion.matches || event.pointerType === "touch") return;
+    const card = event.target.closest(".menu-card");
+    if (!card) return;
+    const bounds = card.getBoundingClientRect();
+    card.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+    card.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+  }, {passive:true});
 }
 
 function installEventForm(form) {
@@ -183,5 +205,7 @@ function installEventForm(form) {
 
 const atmosphere = document.querySelector(".atmosphere");
 if (atmosphere) installWordReveal(atmosphere);
+const menuCards = document.querySelector(".menu-cards");
+if (menuCards) installCardSpotlight(menuCards);
 const eventForm = document.querySelector("#event-form");
 if (eventForm) installEventForm(eventForm);
