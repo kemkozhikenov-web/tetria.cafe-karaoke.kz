@@ -203,6 +203,165 @@ function installEventForm(form) {
   });
 }
 
+function installBrandIntro(player) {
+  const dismissedKey = "tetria-brand-intro-dismissed";
+  function wasDismissed() {
+    try {
+      return sessionStorage.getItem(dismissedKey) === "1";
+    } catch {
+      return false;
+    }
+  }
+  if (wasDismissed()) return;
+
+  const hero = player.closest(".hero");
+  const video = player.querySelector("video");
+  const play = player.querySelector(".brand-intro__play");
+  const sound = player.querySelector(".brand-intro__sound");
+  const close = player.querySelector(".brand-intro__close");
+  const progress = player.querySelector("progress");
+  const time = player.querySelector(".brand-intro__time");
+  const status = player.querySelector(".brand-intro__status");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const visibilityOptions = {
+    threshold: 0.3,
+    rootMargin: `-${document.querySelector(".site-head").offsetHeight}px 0px 0px 0px`
+  };
+  let wantsPlayback = !reducedMotion.matches && !navigator.connection?.saveData;
+  let inView = false;
+  let dismissed = false;
+  let entranceTimer;
+
+  function updateButton(button, label, icon) {
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.querySelector("use").setAttribute("href", `#i-video-${icon}`);
+  }
+
+  function updateProgress() {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    progress.value = video.currentTime / video.duration;
+    const seconds = Math.max(0, Math.ceil(video.duration - video.currentTime));
+    time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  }
+
+  async function requestPlayback() {
+    if (dismissed || !video.paused) return;
+    status.textContent = "";
+    if (video.error) video.load();
+    if (!video.hasAttribute("src")) video.src = video.dataset.src;
+    try {
+      await video.play();
+    } catch (error) {
+      if (!dismissed && error.name !== "AbortError") {
+        wantsPlayback = false;
+      }
+    }
+  }
+
+  function syncPlayback() {
+    if (wantsPlayback && inView && !document.hidden) {
+      requestPlayback();
+    } else {
+      video.pause();
+    }
+  }
+
+  function stopForReducedMotion() {
+    if (!reducedMotion.matches) return;
+    wantsPlayback = false;
+    video.pause();
+  }
+
+  const playbackObserver = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= visibilityOptions.threshold;
+    syncPlayback();
+  }, visibilityOptions);
+
+  const entranceObserver = new IntersectionObserver(([entry]) => {
+    clearTimeout(entranceTimer);
+    if (entry.intersectionRatio < visibilityOptions.threshold) return;
+    entranceTimer = setTimeout(() => {
+      entranceObserver.disconnect();
+      video.poster = video.dataset.poster;
+      player.hidden = false;
+      playbackObserver.observe(player);
+    }, reducedMotion.matches ? 0 : 520);
+  }, visibilityOptions);
+
+  function dismiss() {
+    if (dismissed) return;
+    dismissed = true;
+    try {
+      sessionStorage.setItem(dismissedKey, "1");
+    } catch {
+      // The player still closes in the current page.
+    }
+    if (player.contains(document.activeElement)) {
+      hero.querySelector(".scroll-cue").focus({preventScroll:true});
+    }
+    clearTimeout(entranceTimer);
+    entranceObserver.disconnect();
+    playbackObserver.disconnect();
+    document.removeEventListener("visibilitychange", syncPlayback);
+    reducedMotion.removeEventListener("change", stopForReducedMotion);
+    window.removeEventListener("pageshow", checkSession);
+    video.pause();
+    player.inert = true;
+    function finish() {
+      player.hidden = true;
+      video.removeAttribute("src");
+      video.load();
+    }
+    if (reducedMotion.matches || player.hidden) {
+      finish();
+    } else {
+      player.classList.add("is-closing");
+      setTimeout(finish, 250);
+    }
+  }
+
+  function checkSession(event) {
+    if (event.persisted && wasDismissed()) dismiss();
+  }
+
+  play.addEventListener("click", () => {
+    wantsPlayback = video.paused;
+    if (wantsPlayback) requestPlayback();
+    else video.pause();
+  });
+  sound.addEventListener("click", () => {
+    video.muted = !video.muted;
+  });
+  close.addEventListener("click", dismiss);
+  player.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dismiss();
+    }
+  });
+  video.addEventListener("play", () => updateButton(play, "Пауза", "pause"));
+  video.addEventListener("pause", () => updateButton(play, "Воспроизвести", "play"));
+  video.addEventListener("volumechange", () => {
+    if (video.muted) updateButton(sound, "Включить звук", "muted");
+    else updateButton(sound, "Выключить звук", "sound");
+  });
+  video.addEventListener("loadedmetadata", updateProgress);
+  video.addEventListener("timeupdate", updateProgress);
+  video.addEventListener("ended", dismiss);
+  video.addEventListener("error", () => {
+    if (dismissed) return;
+    status.textContent = "Видео не загрузилось.";
+    wantsPlayback = false;
+  });
+  document.addEventListener("visibilitychange", syncPlayback);
+  reducedMotion.addEventListener("change", stopForReducedMotion);
+  window.addEventListener("pageshow", checkSession);
+  entranceObserver.observe(hero);
+}
+
+const brandIntro = document.querySelector(".brand-intro");
+if (brandIntro) installBrandIntro(brandIntro);
 const atmosphere = document.querySelector(".atmosphere");
 if (atmosphere) installWordReveal(atmosphere);
 const menuCards = document.querySelector(".menu-cards");
