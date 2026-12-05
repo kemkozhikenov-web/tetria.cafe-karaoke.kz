@@ -258,9 +258,10 @@ img{display:block;max-width:100%}
 }
 .photo-rail {
   display:grid;
+  grid-template-columns:minmax(0,1fr);
   align-content:start;
   justify-items:center;
-  gap:clamp(15px, 4.5svh, 48px);
+  gap:clamp(24px, 6svh, 64px);
   width:min(100%, 212px);
   min-width:0;
 }
@@ -275,12 +276,12 @@ img{display:block;max-width:100%}
   box-shadow:0 10px 26px #654a3320;
 }
 .rail-film{width:100%;aspect-ratio:9 / 16}
-.rail-photo{position:relative;width:83%;aspect-ratio:1.1}
+.rail-photo{position:relative;width:106%;aspect-ratio:1.1}
 .rail-photo-frame{position:absolute;inset:0;transition:box-shadow .26s ease-out}
-.rail-green-toast{width:90%;aspect-ratio:470 / 556}
-.rail-terrace-toast{width:90%;aspect-ratio:485 / 706}
-.rail-portrait{width:90%;aspect-ratio:3 / 4}
-.photo-rail{--scatter-x:clamp(7px, 1.5vw, 22px)}
+.rail-green-toast{width:110%;aspect-ratio:470 / 556}
+.rail-terrace-toast{width:110%;aspect-ratio:485 / 706}
+.rail-portrait{width:110%;aspect-ratio:3 / 4}
+.photo-rail{--scatter-x:clamp(9px, 2.2vw, 32px)}
 .rail-left .rail-photo{
   justify-self:start;
   left:calc(-1 * var(--scatter-x));
@@ -305,6 +306,8 @@ img{display:block;max-width:100%}
 .rail-right .rail-portrait{transform:rotate(3deg)}
 @media(max-width:720px){
   .photo-rail{--scatter-x:7px}
+  .photo-rail .rail-photo{width:100%}
+  .atmosphere .atmosphere-grid{column-gap:32px}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .rail-photo:hover{z-index:2}
@@ -351,10 +354,11 @@ img{display:block;max-width:100%}
   overflow:clip;
 }
 .has-scene .atmosphere-grid {
+  --rail-gap:clamp(32px, 3.6vw, 56px);
   position:relative;
   grid-template-columns:minmax(0, 1fr) minmax(0, 3.7fr) minmax(0, 1fr);
   grid-template-areas:"left text right";
-  gap:clamp(18px, 3vw, 52px);
+  gap:var(--rail-gap);
   align-items:center;
   width:min(1340px, 92%);
   height:100%;
@@ -364,7 +368,7 @@ img{display:block;max-width:100%}
   position:absolute;
   inset-block-start:0;
   grid-row:1;
-  width:min(100%, 212px, calc((100svh - var(--head-height)) * .32));
+  width:min(212px, calc((min(1340px, 92vw) - 2 * var(--rail-gap)) / 5.7), calc((100svh - var(--head-height)) * .32));
   transform:translateY(var(--rail-y, 100svh));
 }
 .has-scene .rail-left{grid-column:1;justify-self:start}
