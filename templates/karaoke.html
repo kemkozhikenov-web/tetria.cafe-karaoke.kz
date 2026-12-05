@@ -1,35 +1,100 @@
 <main id="main" tabindex="-1" class="vip-page">
   <div class="wrap">
     <a class="crumb" href="${root}index.html">$back На главную</a>
-    <section class="vip-intro" aria-labelledby="vip-title"><div class="vip-copy">
-      <p class="overline">Караоке и банкеты</p><h1 id="vip-title" class="display">VIP-караоке зал</h1>
-      <p>Длинный стол для близких, мерцание огней и любимые песни. Проведите свой праздник в отдельном зале Tétria.</p>
-      <a class="solid-button" href="#request">Обсудить мероприятие $down</a>
-    </div><figure class="vip-photo media-card">$banquet</figure></section>
-    <div class="vip-gallery"><figure><div class="media-card">$room</div><figcaption>Общий вид VIP-зала</figcaption></figure><figure><div class="media-card">$party</div><figcaption>Вечернее освещение для караоке</figcaption></figure></div>
+    <section class="vip-intro" aria-labelledby="vip-title">
+      <div class="vip-copy">
+        <p class="overline">Караоке и банкеты</p>
+        <h1 id="vip-title" class="display">VIP-караоке зал</h1>
+        <p>Длинный стол для близких, мерцание огней и любимые песни. Проведите свой праздник в отдельном зале Tétria.</p>
+        <a class="solid-button" href="#request">Обсудить мероприятие $down</a>
+        <nav class="event-jumps" aria-label="На странице мероприятий">
+          <a href="#terrace">Терраса</a><a href="#new-year">Новогоднее меню</a>
+        </nav>
+      </div>
+      $banquet
+    </section>
+    <div class="vip-gallery">$vip_gallery</div>
+    <section class="event-section" id="terrace" aria-labelledby="event-terrace-title">
+      <header class="event-section-heading">
+        <h2 class="display" id="event-terrace-title">Праздники на <em>террасе</em></h2>
+        <p>Праздничные столы у панорамных окон Tétria.</p>
+      </header>
+      <div class="terrace-gallery">$terrace_gallery</div>
+      <aside class="birthday-offer" aria-labelledby="birthday-title">
+        <div class="birthday-value"><span class="visually-hidden">Скидка </span>15%</div>
+        <div><h3 id="birthday-title">На день рождения</h3>
+        <p>На афише указана скидка для террасы. Условия и период действия уточняются.</p></div>
+        <a class="text-link" href="$wa" target="_blank" rel="noopener noreferrer">Уточнить в WhatsApp $external</a>
+      </aside>
+    </section>
   </div>
-  <section class="request" id="request" aria-labelledby="request-title" tabindex="-1">
-    <div class="wrap request-layout"><div class="request-copy"><p class="overline">VIP-караоке зал</p>
-      <h2 class="display" id="request-title">Ваше <em>мероприятие</em></h2>
-      <p>Расскажите, кого и когда вы хотите собрать. Перед отправкой в WhatsApp можно проверить текст заявки. Дату и условия подтвердит администратор.</p></div>
-      <div><noscript><p>Для подготовки сообщения включите JavaScript или <a href="$wa">напишите в WhatsApp</a>.</p></noscript>
-      <form id="event-form" data-capacity="$capacity" data-whatsapp="$wa" hidden>
-        <label for="event-kind">Тип события</label>
-        <select id="event-kind" name="event" required><option value="">Выберите событие</option><option>День рождения</option><option>Семейный праздник</option><option>Корпоратив</option><option>Другое</option></select>
-        <div id="other-field" hidden><label for="other">Какое событие вы планируете?</label><input id="other" name="other" maxlength="150" disabled></div>
-        <label for="event-date">Желаемая дата</label><input id="event-date" name="date" type="date" required>
-        <label for="guests">Количество гостей</label>
-        <div class="guest-controls"><input type="range" id="guest-slider" aria-label="Количество гостей, ползунок" min="1" value="8" step="1">
-        <input type="number" id="guests" name="guests" min="1" step="1" value="8" required inputmode="numeric" aria-describedby="guest-hint"></div>
-        <small id="guest-hint">$guest_hint</small>
-        <label for="comment">Комментарий <span>по желанию</span></label><textarea id="comment" name="comment" rows="3" maxlength="1500" placeholder="Что важно учесть?"></textarea>
-        <button class="solid-button" type="submit">Проверить заявку $arrow</button>
-      </form>
-      <section class="message-preview" id="message-preview" aria-labelledby="message-title" hidden>
-        <h3 id="message-title" tabindex="-1">Ваше сообщение</h3><pre id="message"></pre>
-        <div class="message-actions"><a id="send-wa" class="solid-button" target="_blank" rel="noopener noreferrer" href="$wa">Открыть в WhatsApp $external</a><button id="copy" class="secondary-button" type="button">Скопировать</button></div>
-        <p class="status" id="copy-status" role="status"></p>
-      </section></div>
+  <section class="event-section event-season" id="new-year" aria-labelledby="new-year-title">
+    <div class="wrap">
+      <header class="event-section-heading">
+        <h2 class="display" id="new-year-title">Новогоднее меню</h2>
+        <p>Четыре сета на 10 человек. Доступность, даты и условия уточняются.</p>
+      </header>
+      <div class="event-offers">$new_year_cards</div>
+      <p class="event-gift">На афише указан подарок «Дед Мороз со Снегурочкой». Условия участия уточняются.</p>
     </div>
   </section>
+  <section class="request" id="request" aria-labelledby="request-title" tabindex="-1">
+    <div class="wrap request-layout">
+      <div class="request-copy"><p class="overline">VIP-караоке зал</p>
+        <h2 class="display" id="request-title">Ваше <em>мероприятие</em></h2>
+        <p>Расскажите, кого и когда вы хотите собрать. Перед отправкой в WhatsApp можно проверить текст заявки. Дату и условия подтвердит администратор.</p>
+      </div>
+      <div>
+        <noscript><p><a href="$wa">Обсудить мероприятие в WhatsApp</a></p></noscript>
+        <form id="event-form" data-whatsapp="$wa" hidden>
+          <label for="event-kind">Тип события</label>
+          <select id="event-kind" name="event" required><option value="">Выберите событие</option><option>День рождения</option><option>Семейный праздник</option><option>Корпоратив</option><option>Другое</option></select>
+          <div id="other-field" hidden><label for="other">Какое событие вы планируете?</label><input id="other" name="other" maxlength="150" disabled></div>
+          <p class="event-date-label" id="event-date-label">Желаемая дата</p>
+          <input id="event-date" name="date" type="hidden">
+          <button class="calendar-toggle" id="calendar-toggle" type="button" aria-labelledby="event-date-label calendar-value" aria-expanded="false" aria-controls="event-calendar">
+            <span id="calendar-value">Выберите дату</span>$down
+          </button>
+          <p class="status" id="event-date-error" role="alert" hidden>Выберите сегодняшнюю или будущую дату.</p>
+          <div class="event-calendar" id="event-calendar" role="group" aria-label="Календарь мероприятия" hidden>
+            <div class="calendar-header">
+              <button type="button" class="calendar-nav" data-month="-1" aria-label="Предыдущий месяц">$back</button>
+              <p id="calendar-month" aria-live="polite"></p>
+              <button type="button" class="calendar-nav" data-month="1" aria-label="Следующий месяц">$arrow</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div class="calendar-days" id="calendar-days"></div>
+          </div>
+          <fieldset class="guest-field">
+            <legend>Количество гостей</legend>
+            <div class="headcount">
+              <output for="guest-slider guests" id="guest-count">8</output>
+              <button id="guest-other-toggle" class="secondary-button" type="button" aria-controls="guest-other-field" aria-expanded="false">Другое</button>
+            </div>
+            <div class="guest-slider-field">
+              <input type="range" id="guest-slider" aria-label="Количество гостей" min="1" max="50" value="8" step="1" aria-describedby="guest-hint">
+              <div class="guest-ends" aria-hidden="true"><span>1</span><span>50</span></div>
+            </div>
+            <div id="guest-other-field" hidden>
+              <label for="guests">Введите количество гостей</label>
+              <input type="number" id="guests" name="guests" min="1" step="1" inputmode="numeric" aria-describedby="guest-hint" disabled>
+            </div>
+            <small id="guest-hint">Возможность размещения уточнит администратор.</small>
+          </fieldset>
+          <label for="comment">Комментарий <span>по желанию</span></label><textarea id="comment" name="comment" rows="3" maxlength="1500" placeholder="Что важно учесть?"></textarea>
+          <button class="solid-button" type="submit">Проверить заявку $arrow</button>
+        </form>
+        <section class="message-preview" id="message-preview" aria-labelledby="message-title" hidden>
+          <h3 id="message-title" tabindex="-1">Ваше сообщение</h3><pre id="message"></pre>
+          <div class="message-actions"><a id="send-wa" class="solid-button" target="_blank" rel="noopener noreferrer" href="$wa">Открыть в WhatsApp $external</a><button id="copy" class="secondary-button" type="button">Скопировать</button></div>
+          <p class="status" id="copy-status" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </section>
+  <dialog class="event-photo-dialog" id="event-photo-dialog" aria-labelledby="event-photo-caption">
+    <form method="dialog"><button class="secondary-button" type="submit">Закрыть</button></form>
+    <figure><img alt=""><figcaption id="event-photo-caption"></figcaption></figure>
+  </dialog>
 </main>
+<script src="${root}assets/events.js" defer></script>

@@ -37,6 +37,7 @@ def atmosphere_video(name, label):
 VENUE = read_json("venue.json")
 LINKS = VENUE["links"]
 MENU = read_json("menu.json")["groups"]
+EVENTS = read_json("events.json")
 CATEGORIES = {
     "main": ("Основное меню", "lunch"),
     "breakfast": ("Завтраки", "morning"),
@@ -56,7 +57,7 @@ def social_links():
     )
 
 
-def page(destination, title, description, body, section=""):
+def page(destination, title, description, body, section="", event_styles=False):
     prefix = "../" * len(destination.parent.parts)
     home = "" if not prefix else prefix + "index.html"
     destinations = [(home + "#menu", "Меню", "menu"),
@@ -66,8 +67,11 @@ def page(destination, title, description, body, section=""):
     for url, label, key in destinations:
         active = ' aria-current="location"' if key == section else ""
         nav.append(f'<a href="{url}"{active}>{label}</a>')
+    styles = ["menu-motion.css"] if section == "menu" else []
+    if event_styles:
+        styles.append("events.css")
     markup = render("base.html", root=prefix, title=title, description=description, body=body,
-                    menu_css=f'\n  <link rel="stylesheet" href="{prefix}assets/menu-motion.css">' if section == "menu" else "",
+                    menu_css="".join(f'\n  <link rel="stylesheet" href="{prefix}assets/{name}">' for name in styles),
                     map=LINKS["2ГИС"], icons=(TEMPLATES / "symbols.html").read_text(),
                     mark=f'<img src="{prefix}assets/mark.svg" alt="" width="29" height="35">',
                     nav="".join(nav), pin=icon("pin"), up=icon("up"))
@@ -102,10 +106,11 @@ def home_page():
          "Кафе Tétria на улице Акмешит в Астане. Меню, завтраки, терраса и отдельный VIP-караоке зал.", body)
 
 
-def price_text(item):
-    def tenge(value):
-        return f"{value:,}".replace(",", " ") + " ₸"
+def tenge(value):
+    return f"{value:,}".replace(",", " ") + " ₸"
 
+
+def price_text(item):
     if isinstance(item["price"], list):
         labels = item.get("variant_labels", [])
         if len(labels) != len(item["price"]) or not all(labels):
@@ -145,18 +150,83 @@ def menu_page(slug, category):
     page(Path("menu") / slug / "index.html", f"{category} — Tétria", f"{category} кафе Tétria в Астане.", body, "menu")
 
 
+def event_photo(name, caption, hero=False):
+    sizes = "(max-width:720px) 90vw, 45vw" if hero else "(max-width:720px) 44vw, 25vw"
+    image = picture("../", name, caption, sizes)
+    full = f"../assets/images/{name}-840.webp"
+    classes = "event-image vip-photo media-card" if hero else "event-image media-card"
+    label = escape(f"Увеличить фото. {caption}", quote=True)
+    return (f'<a class="{classes}" href="{full}" data-event-photo aria-label="{label}">'
+            f'{image}<span class="event-enlarge">{icon("external")}</span></a>')
+
+
+def event_gallery(photos):
+    return "".join(f'<figure>{event_photo(name, caption)}<figcaption>{escape(caption)}</figcaption></figure>'
+                   for name, caption in photos)
+
+
+def new_year_cards():
+    return "".join(
+        f'<a class="event-offer menu-card" href="menu/{offer["price"]}/index.html">'
+        f'<span class="event-offer-guests">На {offer["guests"]} человек</span>'
+        f'<strong>{tenge(offer["price"])}</strong>'
+        f'<span class="card-action">Смотреть состав {icon("arrow")}</span></a>'
+        for offer in EVENTS["new_year"]
+    )
+
+
+def event_groups(groups):
+    def lines(items):
+        return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
+
+    rendered = []
+    for group in groups:
+        label = f'<p class="event-choice-label">{escape(group["choice_label"])}</p>' if group.get("choice_label") else ""
+        choices = lines(group["choices"]) if group.get("choices") else ""
+        included = lines(group["items"]) if group.get("items") else ""
+        rendered.append(f'<section><h2>{escape(group["title"])}</h2>{label}{choices}{included}</section>')
+    return "".join(rendered)
+
+
+def event_menu_pages():
+    for offer in EVENTS["new_year"]:
+        price = tenge(offer["price"])
+        body = render("event-menu.html", **ICONS, return_url="../../index.html#new-year",
+                      return_label="К новогоднему меню", heading="Новогоднее меню",
+                      prices=f'<p><span>На {offer["guests"]} человек</span><strong>{price}</strong></p>',
+                      notice="Даты, доступность и условия выбора блюд уточняются у администратора.",
+                      groups=event_groups(offer["groups"]),
+                      footer=f'<a class="text-link" href="../../index.html#request">Обсудить мероприятие {icon("arrow")}</a>')
+        page(Path("karaoke/menu") / str(offer["price"]) / "index.html",
+             f"Новогоднее меню · {price} — Tétria", "Состав новогоднего меню на 10 человек.", body, "vip", event_styles=True)
+
+    offer = EVENTS["for_two"]
+    prices = "".join(f'<p><span>{escape(item["label"])}</span><strong>{tenge(item["price"])}</strong></p>'
+                     for item in offer["variants"])
+    body = render("event-menu.html", **ICONS, return_url="../../index.html#menu", return_label="К меню",
+                  heading="Сет «Для нас двоих»", prices=prices,
+                  notice="Актуальность предложения уточняйте у администратора.", groups=event_groups(offer["groups"]),
+                  footer=f'<a class="text-link" href="{LINKS["WhatsApp"]}" target="_blank" rel="noopener noreferrer">Уточнить в WhatsApp {icon("external")}</a>')
+    page(Path("menu/offers/index.html"), "Сет «Для нас двоих» — Tétria",
+         "Состав и варианты сета «Для нас двоих».", body, "menu", event_styles=True)
+
+
 def vip_page():
-    capacity = VENUE["capacity"]
-    if capacity is not None and (type(capacity) is not int or capacity < 1):
-        raise ValueError("capacity must be a verified positive integer or null")
-    hint = f"Вместимость зала — до {capacity} гостей." if capacity else "Укажите желаемое число гостей. Возможность размещения уточнит администратор."
     body = render("karaoke.html", root="../", **ICONS, wa=LINKS["WhatsApp"],
-                  capacity=capacity or "", guest_hint=hint,
-                  banquet=picture("../", "banquet", "Праздничная сервировка длинного стола в VIP-зале", "(max-width:720px) 90vw, 45vw"),
-                  room=picture("../", "dining", "Светлые кресла у банкетных столов и экран караоке", "45vw"),
-                  party=picture("../", "karaoke", "Цветные огни караоке над столиками VIP-зала", "45vw"))
+                  banquet=event_photo("banquet", "Праздничная сервировка в VIP-зале", hero=True),
+                  vip_gallery=event_gallery([
+                      ("dining", "Общий вид VIP-зала"),
+                      ("karaoke", "Вечернее освещение для караоке"),
+                  ]),
+                  terrace_gallery=event_gallery([
+                      ("event-hearts", "Стол с розовой сервировкой и шарами-сердцами"),
+                      ("event-flowers", "Цветы и праздничная сервировка на террасе"),
+                      ("event-table", "Накрытый стол на террасе"),
+                      ("event-serving", "Детали праздничной подачи"),
+                  ]),
+                  new_year_cards=new_year_cards())
     page(Path("karaoke/index.html"), "VIP-караоке зал и банкеты — Tétria",
-         "Посмотрите VIP-караоке зал Tétria и подготовьте заявку на свой праздник в WhatsApp.", body, "vip")
+         "Посмотрите VIP-караоке зал, фотографии террасы и новогодние меню Tétria.", body, "vip", event_styles=True)
 
 
 if __name__ == "__main__":
@@ -164,3 +234,4 @@ if __name__ == "__main__":
     for key, (name, _) in CATEGORIES.items():
         menu_page(key, name)
     vip_page()
+    event_menu_pages()

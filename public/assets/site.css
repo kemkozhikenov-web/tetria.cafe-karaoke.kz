@@ -457,7 +457,6 @@ figcaption{font-size:13px;color:var(--muted);margin-top:8px}
 #event-form>label:first-child{margin-top:0}label span{color:var(--muted);font-weight:400;font-size:12px;margin-left:5px}
 input:not([type=range]),select,textarea{display:block;min-width:0;width:100%;min-height:46px;border:1px solid #a38d79;border-radius:5px;background:var(--surface);color:var(--brown);padding:10px 12px}
 textarea{resize:vertical}input[type=range]{width:100%;min-width:0;min-height:44px;accent-color:var(--terra);cursor:pointer}
-.guest-controls{display:grid;grid-template-columns:minmax(0,1fr) 85px;align-items:center;gap:16px}
 #guest-hint{display:block;color:var(--muted);margin-top:3px;font-size:12px}
 #event-form>.solid-button{margin-top:20px}
 .message-preview{margin-top:28px;border-top:1px solid var(--line);padding-top:22px}
@@ -532,3 +531,6 @@ textarea{resize:vertical}input[type=range]{width:100%;min-width:0;min-height:44p
 }
 .price>span{display:block;white-space:normal}
 @media(max-width:720px){.main-nav a{min-height:44px}}
+
+.menu-offer-link{text-align:center;margin-top:16px}
+.menu-offer-link .text-link{text-decoration:underline;text-underline-offset:.22em}
