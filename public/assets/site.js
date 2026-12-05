@@ -466,6 +466,11 @@ if (reviewRow) installCardSpotlight(reviewRow, ".review-card");
 
 const about = document.querySelector(".about");
 if (about) {
+  const copy = about.querySelector(".about-copy");
+  new IntersectionObserver(([entry]) => {
+    copy.classList.toggle("is-in-view", entry.isIntersecting);
+  }).observe(copy);
+
   const photo = about.querySelector(".about-photo");
   const frame = photo.querySelector(".about-photo-frame");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
