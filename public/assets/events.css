@@ -1,0 +1,190 @@
+.event-jumps {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 24px;
+  margin-top:16px;
+}
+.event-jumps a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:var(--terra);
+  font-size:var(--small-size);
+  text-decoration:underline;
+  text-underline-offset:.2em;
+}
+.event-image {
+  position:relative;
+  display:block;
+  overflow:hidden;
+  background:var(--line);
+}
+.event-enlarge {
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  display:grid;
+  place-items:center;
+  width:38px;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--terra);
+  box-shadow:0 2px 8px #43311d1c;
+}
+.event-enlarge .icon {width:15px;height:15px}
+.event-image:hover .event-enlarge {background:var(--terra);color:var(--surface)}
+.event-section {padding:clamp(44px, 6.5vw, 88px) 0}
+.event-section-heading {max-width:46rem;margin:0 auto clamp(22px,4vw,44px);text-align:center}
+.event-section-heading p {margin:14px auto 0;color:var(--muted);text-wrap:pretty}
+.terrace-gallery,.event-offers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+.terrace-gallery .event-image {aspect-ratio:3/4;border-radius:5px}
+.terrace-gallery img {width:100%;height:100%;object-fit:cover}
+.terrace-gallery figcaption {font-size:var(--small-size);line-height:1.45}
+.birthday-offer {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px clamp(20px,3.5vw,48px);
+  margin-top:clamp(28px,4vw,55px);
+  padding:clamp(18px,3vw,34px);
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--surface);
+}
+.birthday-value {color:var(--terra);font:500 clamp(3.1rem,7vw,6.4rem)/.9 var(--serif);letter-spacing:-.04em;white-space:nowrap}
+.birthday-offer h3 {font:500 clamp(1.75rem,3vw,2.5rem)/1 var(--serif)}
+.birthday-offer p {margin-top:7px;color:var(--muted);font-size:var(--small-size)}
+.birthday-offer .text-link {margin:0;white-space:normal}
+.event-season {background:var(--paper-deep);border-block:1px solid var(--line)}
+.event-season+.request {background:var(--paper);border-top:0}
+.event-offer {
+  min-height:172px;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:clamp(14px,2.3vw,30px) 10px;
+  text-align:center;
+}
+.event-offers .event-offer:last-child {grid-column:auto}
+.event-offer strong,.event-detail-prices strong {
+  font:500 clamp(1.5rem,2.65vw,2.4rem)/1.1 var(--sans);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.04em;
+  color:var(--terra);
+  white-space:nowrap;
+}
+.event-offer-guests,.event-detail-prices span,.event-gift {font-size:var(--small-size);color:var(--muted)}
+.event-offer .card-action {min-height:38px;gap:5px}
+.event-offer .card-action .icon {flex:none}
+.event-gift {margin:22px auto 0;text-align:center;text-wrap:pretty}
+.event-detail {max-width:1000px;padding:24px 0 clamp(48px,8vw,88px)}
+.event-detail-header {text-align:center;margin:clamp(18px,3.5vw,46px) 0 30px}
+.event-detail-header>p {margin-top:16px;color:var(--muted);text-wrap:pretty}
+.event-detail-prices {display:flex;flex-wrap:wrap;justify-content:center;gap:14px clamp(22px,4vw,55px);margin-top:20px}
+.event-detail-prices p {display:grid;gap:6px}
+.event-menu-paper {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:26px clamp(24px,4vw,52px);
+  padding:clamp(19px,4.5vw,60px);
+  border:1px solid var(--line);
+  background:var(--surface);
+  box-shadow:0 12px 28px #532d1108;
+}
+.event-menu-paper h2 {font:500 clamp(1.7rem,3vw,2.3rem)/1.1 var(--serif);color:var(--terra);border-bottom:1px solid var(--line);padding-bottom:10px}
+.event-menu-paper ul {padding-left:1.15em;margin-top:12px}
+.event-menu-paper li+li {margin-top:8px}
+.event-choice-label {margin-top:12px;font-weight:500}
+.event-detail-footer {text-align:center;margin-top:16px}
+
+.event-date-label {margin:18px 0 6px;font-size:var(--small-size);font-weight:500}
+.calendar-toggle {
+  width:100%;
+  min-height:46px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:10px 14px;
+  border:1px solid #ad9077;
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--brown);
+  text-align:start;
+}
+.calendar-toggle[aria-expanded="true"],.calendar-toggle:hover {border-color:var(--terra)}
+.calendar-toggle .icon {color:var(--terra)}
+.event-calendar {
+  margin-top:10px;
+  padding:clamp(8px,2vw,18px);
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  box-shadow:0 8px 22px #532d110d;
+}
+.calendar-header {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:4px;margin-bottom:10px}
+#calendar-month {font:500 clamp(1.42rem,3vw,1.9rem)/1.1 var(--serif)}
+.calendar-nav,.calendar-days button {
+  display:grid;
+  place-items:center;
+  min-width:0;
+  min-height:44px;
+  padding:2px;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:transparent;
+  color:var(--brown);
+}
+.calendar-weekdays,.calendar-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px}
+.calendar-weekdays {color:var(--muted);font-size:.75rem;padding-bottom:5px}
+.calendar-days button {font-variant-numeric:tabular-nums;font-size:var(--small-size)}
+.calendar-days button[aria-current="date"] {border-color:var(--terra)}
+.calendar-days button[aria-pressed="true"] {background:var(--terra);color:var(--surface)}
+.calendar-days button:disabled,.calendar-nav:disabled {color:var(--muted);opacity:.54;cursor:default}
+.calendar-days button:not(:disabled):not([aria-pressed="true"]):hover,.calendar-nav:not(:disabled):hover {background:var(--paper-deep)}
+.calendar-days button:focus-visible,.calendar-nav:focus-visible {outline-offset:-2px}
+.guest-field {min-width:0;margin:20px 0 0;padding:0;border:0}
+.guest-field legend,.guest-field label {padding:0;font-size:var(--small-size);font-weight:500}
+.headcount {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}
+#guest-count {font:500 2.6rem/1.1 var(--serif);color:var(--terra);font-variant-numeric:tabular-nums}
+#guest-other-field {margin:10px 0 8px}
+#guest-other-field label {display:block;margin-bottom:6px}
+#guest-slider {appearance:none;display:block;width:100%;min-height:44px;margin:0;background:transparent;cursor:pointer;color:var(--terra)}
+#guest-slider::-webkit-slider-runnable-track {height:6px;border-radius:10px;background:linear-gradient(to right,var(--terra) var(--guest-fill,14%),var(--line) var(--guest-fill,14%))}
+#guest-slider::-moz-range-track {height:6px;border-radius:10px;background:linear-gradient(to right,var(--terra) var(--guest-fill,14%),var(--line) var(--guest-fill,14%))}
+#guest-slider::-webkit-slider-thumb {appearance:none;width:23px;height:23px;margin-top:-8.5px;border:2px solid var(--terra);border-radius:50%;background:var(--surface);box-shadow:0 2px 5px #532d112b}
+#guest-slider::-moz-range-thumb {width:19px;height:19px;border:2px solid var(--terra);border-radius:50%;background:var(--surface);box-shadow:0 2px 5px #532d112b}
+.guest-ends {display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:-4px}
+.event-photo-dialog {
+  width:max-content;
+  max-width:min(92vw, 960px);
+  max-height:92svh;
+  margin:auto;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--brown);
+  overflow:auto;
+}
+.event-photo-dialog::backdrop {background:#291d17bd}
+.event-photo-dialog form {display:flex;justify-content:end;margin-bottom:10px}
+.event-photo-dialog img {max-height:calc(92svh - 128px);max-width:100%;width:auto;height:auto;margin:auto;object-fit:contain}
+.event-photo-dialog figcaption {text-align:center}
+
+@media(max-width:900px) {
+  .event-offers {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+  .terrace-gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .birthday-offer {grid-template-columns:auto minmax(0,1fr)}
+  .birthday-offer .text-link {grid-column:2}
+  .event-menu-paper {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:370px) {
+  .event-offer {min-height:148px}
+  .event-offer .card-action {font-size:.78rem}
+  .event-offer strong {font-size:1.4rem}
+  .birthday-offer {gap:10px 14px}
+}
