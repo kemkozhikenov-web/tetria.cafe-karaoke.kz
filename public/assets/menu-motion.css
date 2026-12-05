@@ -1,0 +1,26 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  :root {
+    view-transition-name: none;
+  }
+
+  .category-indicator {
+    view-transition-name: tetria-menu-indicator;
+  }
+
+  ::view-transition-group(tetria-menu-indicator) {
+    animation-duration: .28s;
+    animation-timing-function: cubic-bezier(.22,.61,.36,1);
+  }
+
+  ::view-transition-old(tetria-menu-indicator) {
+    display: none;
+  }
+
+  ::view-transition-new(tetria-menu-indicator) {
+    animation: none;
+  }
+}

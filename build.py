@@ -44,7 +44,9 @@ SOCIAL_ICONS = {"WhatsApp": "whatsapp", "Instagram": "instagram", "2ГИС": "pi
 def social_links():
     return "".join(
         f'<a class="social-button" href="{LINKS[label]}" target="_blank" rel="noopener noreferrer">'
-        f'{icon(glyph)}<span>{label}</span></a>' for label, glyph in SOCIAL_ICONS.items()
+        f'{icon(glyph)}<span class="social-label"><span>{label}</span>'
+        f'<span aria-hidden="true">{label}</span></span></a>'
+        for label, glyph in SOCIAL_ICONS.items()
     )
 
 
@@ -59,6 +61,7 @@ def page(destination, title, description, body, section=""):
         active = ' aria-current="location"' if key == section else ""
         nav.append(f'<a href="{url}"{active}>{label}</a>')
     markup = render("base.html", root=prefix, title=title, description=description, body=body,
+                    menu_css=f'\n  <link rel="stylesheet" href="{prefix}assets/menu-motion.css">' if section == "menu" else "",
                     map=LINKS["2ГИС"], icons=(TEMPLATES / "symbols.html").read_text(),
                     mark=f'<img src="{prefix}assets/mark.svg" alt="" width="29" height="35">',
                     nav="".join(nav), pin=icon("pin"), up=icon("up"))
@@ -70,10 +73,11 @@ def page(destination, title, description, body, section=""):
 def home_page():
     cards = []
     for slug, (name, photo) in CATEGORIES.items():
-        img = picture("", photo, "", "(max-width:460px) 90vw, (max-width:900px) 43vw, 23vw")
+        img = picture("", photo, "", "(max-width:460px) 88vw, (max-width:900px) 43vw, 300px")
         cards.append(f'<a class="menu-card" href="menu/{slug}/index.html">'
-                     f'<div class="card-image">{img}</div><div class="card-title"><h3>{name}</h3>'
-                     f'<span class="card-arrow">{icon("arrow")}</span></div></a>')
+                     f'<div class="card-image">{img}</div>'
+                     f'<div class="card-title"><h3>{name}</h3>'
+                     f'<span class="card-action">Смотреть меню {icon("arrow")}</span></div></a>')
     body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
                   address=escape(VENUE["address"]), map=LINKS["2ГИС"],
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
@@ -107,7 +111,8 @@ def menu_page(slug, category):
     tabs = []
     for key, (label, _) in CATEGORIES.items():
         active = ' aria-current="page"' if key == slug else ""
-        tabs.append(f'<a href="../{key}/index.html"{active}>{label}</a>')
+        indicator = '<span class="category-indicator" aria-hidden="true"></span>' if active else ""
+        tabs.append(f'<a href="../{key}/index.html"{active}>{label}{indicator}</a>')
     links, sections = [], []
     for group in MENU:
         if group["category"] != slug:

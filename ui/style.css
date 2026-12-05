@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@source "../components";
+@theme inline {
+ --color-background: #fbf6ed;
+ --color-foreground: #352820;
+ --color-muted: #f3eadc;
+ --color-muted-foreground: #69594d;
+ --color-border: #cfbeaa;
+ --color-primary: #874535;
+ --color-primary-foreground: #fff8ee;
+ --color-accent: #f3eadc;
+ --color-accent-foreground: #352820;
+ --color-popover: #fffaf1;
+ --color-popover-foreground: #352820;
+}
