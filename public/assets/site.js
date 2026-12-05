@@ -156,8 +156,10 @@ function installAtmosphereFilms(section) {
       visible: false,
       sync() {
         toggle.tabIndex = film.visible ? 0 : -1;
+        const inView = film.visible && !document.hidden;
+        if (!inView) requestedByVisitor = false;
         const autoplay = autoplayAllowed && !reducedMotion.matches;
-        if (film.visible && !document.hidden && !pausedByVisitor && (autoplay || requestedByVisitor)) {
+        if (inView && !pausedByVisitor && (autoplay || requestedByVisitor)) {
           playFilm();
         } else {
           video.pause();
