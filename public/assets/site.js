@@ -203,11 +203,11 @@ function installAtmosphereFilms(section) {
   reducedMotion.addEventListener("change", syncFilms);
 }
 
-function installCardSpotlight(grid) {
+function installCardSpotlight(container, cardSelector) {
   const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-  grid.addEventListener("pointermove", event => {
+  container.addEventListener("pointermove", event => {
     if (!motion.matches || event.pointerType === "touch") return;
-    const card = event.target.closest(".menu-card");
+    const card = event.target.closest(cardSelector);
     if (!card) return;
     const bounds = card.getBoundingClientRect();
     card.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
@@ -380,4 +380,6 @@ if (atmosphere) {
   installAtmosphereFilms(atmosphere);
 }
 const menuCards = document.querySelector(".menu-cards");
-if (menuCards) installCardSpotlight(menuCards);
+if (menuCards) installCardSpotlight(menuCards, ".menu-card");
+const reviewRow = document.querySelector(".review-row");
+if (reviewRow) installCardSpotlight(reviewRow, ".review-card");
