@@ -31,6 +31,7 @@
   </section>
   <section id="atmosphere" class="atmosphere" aria-labelledby="atmosphere-title" tabindex="-1">
     <div class="atmosphere-stage">
+      <div class="atmosphere-lights" aria-hidden="true"></div>
       <div class="atmosphere-grid">
         <div class="atmosphere-copy">
           <h2 id="atmosphere-title" class="visually-hidden">Атмосфера Tétria</h2>
@@ -63,11 +64,14 @@
     <div class="about-rays" aria-hidden="true"></div>
     <div class="about-inner wrap">
       <div class="about-copy">
-        <p class="overline">О нас</p>
-        <h2 class="display" id="about-title"><span>Место, куда</span> <span><em class="about-shine">тянет вернуться</em></span></h2>
-        <p>В самом сердце современного района Астаны, с видом на EXPO и рядом с MEGA Silk Way, Tétria объединяет вкусную кухню, уютную атмосферу и удовольствие от времени, проведённого вместе.</p>
-        <p>Начните день с семейного завтрака, встречайтесь с друзьями за любимыми блюдами или устройте романтическое свидание с любимым человеком. Отмечайте особенные события, пойте любимые песни в отдельном VIP-караоке и наслаждайтесь каждым моментом.</p>
-        <p>В Tétria даже обычный день может стать особенным, а случайная встреча — прекрасной традицией.</p>
+        <div class="about-story">
+          <span class="about-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <p class="overline">О нас</p>
+          <h2 class="display" id="about-title"><span>Место, куда</span> <span><em class="about-shine">тянет вернуться</em></span></h2>
+          <p>В самом сердце современного района Астаны, с видом на EXPO и рядом с MEGA Silk Way, Tétria объединяет вкусную кухню, уютную атмосферу и удовольствие от времени, проведённого вместе.</p>
+          <p>Начните день с семейного завтрака, встречайтесь с друзьями за любимыми блюдами или устройте романтическое свидание с любимым человеком. Отмечайте особенные события, пойте любимые песни в отдельном VIP-караоке и наслаждайтесь каждым моментом.</p>
+          <p>В Tétria даже обычный день может стать особенным, а случайная встреча — прекрасной традицией.</p>
+        </div>
         <a class="solid-button about-booking" href="$booking_url" target="_blank" rel="noopener noreferrer">
           Забронировать столик $arrow
         </a>
@@ -97,7 +101,7 @@
   </section>
   <section class="contacts" id="contacts" aria-labelledby="contacts-title" tabindex="-1">
     <div class="wrap contacts-grid"><div class="contact-copy"><p class="overline">Контакты</p><h2 class="display" id="contacts-title">Будем рады видеть вас в Tétria</h2>
-      <p class="contact-intro">Мы находимся по адресу: $address. Работаем ежедневно с $hours. <a href="$map" target="_blank" rel="noopener noreferrer">Постройте маршрут в 2ГИС</a> или <a href="$whatsapp" target="_blank" rel="noopener noreferrer">напишите нам в WhatsApp</a>.</p>
+      <p class="contact-intro"><strong>$address.</strong><span>Ежедневно с $hours.</span></p>
       <div class="contact-links">$social</div>
     </div><figure class="exterior">$outside</figure></div>
     <div class="wrap review-row"><div><h3 class="overline">Гости о Tétria</h3>

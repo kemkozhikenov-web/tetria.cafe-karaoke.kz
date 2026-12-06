@@ -95,7 +95,7 @@ def home_page():
     booking_url = whatsapp._replace(query=urlencode({"text": booking_message})).geturl()
     body = render("home.html", **ICONS, cards="".join(cards), social=social_links(),
                   booking_url=escape(booking_url, quote=True),
-                  address=escape(VENUE["address"]), map=LINKS["2ГИС"], whatsapp=LINKS["WhatsApp"],
+                  address=escape(VENUE["address"]),
                   **{field: escape(str(value)) for field, value in VENUE["listing"].items()},
                   review_url=f'{VENUE["listing"]["reviews_url"]}?reviewId={VENUE["listing"]["review_id"]}',
                   coffee=atmosphere_video("coffee", "Приготовление кофе"),
