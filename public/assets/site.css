@@ -434,6 +434,8 @@ img{display:block;max-width:100%}
   --about-terracotta:#c98d79;
   --about-brown:#70483a;
   --about-sun:#f4ce8e;
+  --about-heading:#59392e;
+  --about-text-accent:color-mix(in srgb, var(--about-brown), var(--about-terracotta) 27%);
   position:relative;
   isolation:isolate;
   overflow:clip;
@@ -507,10 +509,11 @@ img{display:block;max-width:100%}
   margin:14px 0 clamp(23px,3vw,38px);
   font-size:clamp(55px,5.85vw,84px);
   line-height:.98;
+  color:var(--about-heading);
   text-wrap:balance;
 }
 .about-copy h2>span {display:block}
-.about-copy h2 em,.about-copy .overline {color:var(--about-brown)}
+.about-copy h2 em,.about-copy .overline {color:var(--about-text-accent)}
 .about-copy>p:not(.overline) {
   max-width:49ch;
   font-size:clamp(19px,1.45vw,22px);
@@ -523,8 +526,8 @@ img{display:block;max-width:100%}
 @supports (background-clip:text) and (color:color-mix(in srgb, black, white)) {
   @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
     .about-copy.is-in-view .about-shine {
-      --about-glint:color-mix(in srgb, var(--about-brown), var(--about-sun) 24%);
-      background:linear-gradient(110deg, var(--about-brown) 42%, var(--about-glint) 50%, var(--about-brown) 58%) 100% 0 / 250% 100% no-repeat;
+      --about-glint:color-mix(in srgb, var(--about-text-accent), var(--about-sun) 15%);
+      background:linear-gradient(110deg, var(--about-text-accent) 42%, var(--about-glint) 50%, var(--about-text-accent) 58%) 100% 0 / 250% 100% no-repeat;
       background-clip:text;
       color:transparent;
       animation:about-shiny-text 22s cubic-bezier(.37,0,.63,1) infinite;
@@ -567,14 +570,13 @@ img{display:block;max-width:100%}
 }
 .about-photo {position:relative;width:100%}
 .about-photo--main {width:min(62%,346px);margin-inline:auto;rotate:2deg}
-.about-photo--breakfast,.about-photo--roses {position:absolute;bottom:3%;width:min(39%,236px)}
+.about-photo--breakfast,.about-photo--roses {position:absolute;z-index:1;bottom:3%;width:min(39%,236px)}
 .about-photo--breakfast {left:2%;rotate:-5deg}
 .about-photo--roses {right:1%;bottom:1%;width:min(35%,213px);rotate:4deg}
-.about-photo:hover {z-index:1}
 .about-signoff {
   grid-column:1/-1;
   text-align:center;
-  color:#885442;
+  color:var(--about-text-accent);
   font:italic 500 clamp(27px,3.2vw,45px)/1.15 var(--serif);
   text-wrap:balance;
 }
@@ -603,6 +605,7 @@ img{display:block;max-width:100%}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .about-photo-frame {transition:box-shadow .32s cubic-bezier(.22,.68,.25,1)}
   .about-photo:hover .about-photo-frame {box-shadow:0 22px 45px #70483a36, 0 6px 12px #70483a17}
+  .about-photo--main:hover .about-photo-frame {box-shadow:0 17px 37px #70483a29, 0 4px 9px #70483a15}
 }
 @media(max-width:720px) {
   .about-inner {grid-template-columns:minmax(0,1fr);gap:30px;padding-block:48px}
