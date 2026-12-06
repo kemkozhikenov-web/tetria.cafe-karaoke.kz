@@ -156,7 +156,7 @@ def menu_page(slug, category):
 
 
 def event_media_link(full, caption, content, classes):
-    return (f'<a class="{classes} media-card" href="{full}" data-event-photo aria-haspopup="dialog" '
+    return (f'<a class="{classes}" href="{full}" data-event-photo aria-haspopup="dialog" '
             f'data-photo-caption="{escape(caption, quote=True)}" '
             f'aria-label="{escape(f"Увеличить · {caption}", quote=True)}">{content}</a>')
 

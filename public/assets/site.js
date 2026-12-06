@@ -512,15 +512,12 @@ function installEditorialReveal(elements, {cinematic = false, trigger} = {}) {
 
 const menuCards = document.querySelector(".menu-cards");
 if (menuCards) {
-  installCardSpotlight(menuCards, ".menu-card");
   installEditorialReveal(menuCards.querySelectorAll(".menu-card"), {cinematic:true});
 }
-const banquetPage = document.querySelector(".vip-page");
-if (banquetPage) {
-  const cardSelector = "[data-event-photo]";
-  installCardSpotlight(banquetPage, cardSelector);
-  installPhotoTilt(banquetPage.querySelectorAll(cardSelector), {
-    tiltMax: 4, scale: 1.016, lift: -5,
+const banquetMenus = document.querySelector(".vip-page .event-offers");
+if (banquetMenus) {
+  installPhotoTilt(banquetMenus.querySelectorAll(".event-offer"), {
+    tiltMax: 2, scale: 1, lift: -4,
   });
 }
 
