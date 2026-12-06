@@ -422,7 +422,7 @@ img{display:block;max-width:100%}
  .menu-card:is(:hover,:focus-visible) .card-action .icon{transform:translateX(3px)}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- :is(.menu-card,.about-photo-frame)::after{
+ :is(.menu-card,.about-photo-frame,[data-event-photo])::after{
    content:"";
    position:absolute;
    inset:0;
@@ -433,7 +433,7 @@ img{display:block;max-width:100%}
    opacity:0;
    transition:opacity .25s ease-out;
  }
- .menu-card:hover::after,.about-photo:hover .about-photo-frame::after{opacity:1}
+ :is(.menu-card,[data-event-photo]):hover::after,.about-photo:hover .about-photo-frame::after{opacity:1}
 }
 .about {
   --about-cream:#fbf3e8;
