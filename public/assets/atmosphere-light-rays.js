@@ -216,7 +216,7 @@ export function installAtmosphereLightRays(layer) {
     gl.uniform1f(uniforms.uHaze, .13);
     gl.uniform1f(uniforms.uSaturation, 1);
     gl.uniform1f(uniforms.uDistortion, .045);
-    gl.uniform1f(uniforms.uIntensity, .59);
+    gl.uniform1f(uniforms.uIntensity, .70);
     gl.uniform1f(uniforms.uLight, 1);
     gl.uniform1f(uniforms.uOpacity, .57);
     gl.uniform2f(uniforms.uIntro, 2.6, 1);
