@@ -515,6 +515,15 @@ if (menuCards) {
   installCardSpotlight(menuCards, ".menu-card");
   installEditorialReveal(menuCards.querySelectorAll(".menu-card"), {cinematic:true});
 }
+const banquetPage = document.querySelector(".vip-page");
+if (banquetPage) {
+  const cardSelector = "[data-event-photo]";
+  installCardSpotlight(banquetPage, cardSelector);
+  installPhotoTilt(banquetPage.querySelectorAll(cardSelector), {
+    tiltMax: 4, scale: 1.016, lift: -5,
+  });
+}
+
 const reviewRow = document.querySelector(".review-row");
 if (reviewRow) {
   installCardSpotlight(reviewRow, ".review-card");
