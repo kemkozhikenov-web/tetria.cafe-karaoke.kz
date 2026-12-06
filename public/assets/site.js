@@ -280,15 +280,16 @@ function installAtmosphereFilms(section) {
   reducedMotion.addEventListener("change", syncFilms);
 }
 
-function installCardSpotlight(container, cardSelector) {
+function installCardSpotlight(container, cardSelector, surfaceSelector) {
   const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   container.addEventListener("pointermove", event => {
     if (!motion.matches || event.pointerType === "touch") return;
     const card = event.target.closest(cardSelector);
     if (!card) return;
-    const bounds = card.getBoundingClientRect();
-    card.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
-    card.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+    const surface = surfaceSelector ? card.querySelector(surfaceSelector) : card;
+    const bounds = surface.getBoundingClientRect();
+    surface.style.setProperty("--spot-x", `${100 * (event.clientX - bounds.left) / bounds.width}%`);
+    surface.style.setProperty("--spot-y", `${100 * (event.clientY - bounds.top) / bounds.height}%`);
   }, {passive:true});
 }
 
@@ -455,6 +456,22 @@ const atmosphere = document.querySelector(".atmosphere");
 if (atmosphere) {
   installWordReveal(atmosphere);
   installAtmosphereFilms(atmosphere);
+  const stageLights = atmosphere.querySelector(".atmosphere-lights");
+  const lightMotion = matchMedia("(prefers-reduced-motion: no-preference)");
+  const lightObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || !lightMotion.matches) return;
+    lightObserver.disconnect();
+    lightMotion.removeEventListener("change", watchLights);
+    import("./atmosphere-light-rays.js")
+      .then(({installAtmosphereLightRays}) => installAtmosphereLightRays(stageLights))
+      .catch(error => console.warn("Light Rays could not start:", error));
+  });
+  function watchLights() {
+    if (lightMotion.matches) lightObserver.observe(stageLights);
+    else lightObserver.disconnect();
+  }
+  watchLights();
+  lightMotion.addEventListener("change", watchLights);
   installPhotoTilt(atmosphere.querySelectorAll(".rail-photo"), {
     frameSelector: ".rail-photo-frame", tiltMax: 9, scale: 1.055, lift: -8,
   });
@@ -512,12 +529,10 @@ if (about) {
   const photos = gallery.querySelectorAll(".about-photo");
   const title = copy.querySelector("h2");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  installPhotoTilt(gallery.querySelectorAll(".about-photo--main"), {
-    frameSelector: ".about-photo-frame", tiltMax: 1.4, scale: 1.008, lift: -2,
+  installPhotoTilt(photos, {
+    frameSelector: ".about-photo-frame", tiltMax: 8, scale: 1.022, lift: -11,
   });
-  installPhotoTilt(gallery.querySelectorAll(".about-photo:not(.about-photo--main)"), {
-    frameSelector: ".about-photo-frame", tiltMax: 3.5, scale: 1.025, lift: -7,
-  });
+  installCardSpotlight(gallery, ".about-photo", ".about-photo-frame");
   installEditorialReveal(title.children, {trigger:title});
   installEditorialReveal(copy.querySelectorAll("p:not(.overline)"));
   installEditorialReveal(photos, {cinematic:true, trigger:gallery});
