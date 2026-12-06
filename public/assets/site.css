@@ -513,25 +513,6 @@ img{display:block;max-width:100%}
   width:min(1280px,92%);
   padding-block:clamp(56px,7vw,100px) clamp(48px,6vw,86px);
 }
-.about-story {
-  position:relative;
-  padding:clamp(17px,2.35vw,36px) clamp(14px,1.6vw,24px);
-}
-.about-corners {position:absolute;inset:0;color:#c5a46d;pointer-events:none}
-.about-corners i {
-  position:absolute;
-  width:clamp(22px,2.2vw,32px);
-  aspect-ratio:1;
-  border:1.25px solid;
-  border-radius:8px 0 0;
-  border-right:0;
-  border-bottom:0;
-  filter:drop-shadow(0 0 3px #c5a46d54);
-}
-.about-corners i:nth-child(1) {inset:0 auto auto 0}
-.about-corners i:nth-child(2) {inset:0 0 auto auto;rotate:90deg}
-.about-corners i:nth-child(3) {inset:auto 0 0 auto;rotate:180deg}
-.about-corners i:nth-child(4) {inset:auto auto 0 0;rotate:270deg}
 .about-copy h2 {
   margin:14px 0 clamp(23px,3vw,38px);
   font-size:clamp(55px,5.85vw,84px);
@@ -541,13 +522,13 @@ img{display:block;max-width:100%}
 }
 .about-copy h2>span {display:block}
 .about-copy h2 em,.about-copy .overline {color:var(--about-text-accent)}
-.about-story>p:not(.overline) {
+.about-copy>p:not(.overline) {
   max-width:49ch;
   font-size:clamp(19px,1.45vw,22px);
   line-height:1.6;
   text-wrap:pretty;
 }
-.about-story>p+p {margin-top:clamp(16px,2vw,24px)}
+.about-copy>p+p {margin-top:clamp(16px,2vw,24px)}
 /* Gradient clipped to the glyphs and the single band sweep follow React Bits Shiny Text.
    https://github.com/DavidHDev/react-bits/blob/8f6effa3f407113cc75ad63c2ce52ae3c2689624/src/content/TextAnimations/ShinyText/ShinyText.jsx */
 @supports (background-clip:text) and (color:color-mix(in srgb, black, white)) {
@@ -571,14 +552,14 @@ img{display:block;max-width:100%}
   padding:14px clamp(17px,3vw,32px);
   gap:clamp(10px,2vw,22px);
   font-size:clamp(16px,1.4vw,18px);
-  border-color:#d5a3aa;
-  background:#e9bfc3;
+  border-color:#c88c98;
+  background:#d9a0aa;
   color:#542e32;
   box-shadow:0 6px 16px #70483a25;
 }
-.about .about-booking:is(:hover,:focus-visible) {background:#d9a3ad}
+.about .about-booking:is(:hover,:focus-visible) {background:#c98b97;color:#47262a}
 .about-booking:focus-visible {outline-color:var(--about-brown);outline-offset:5px}
-.about .about-booking:active {background:#ce98a3;box-shadow:0 2px 6px #70483a28}
+.about .about-booking:active {background:#c98b97;color:#47262a;box-shadow:0 2px 6px #70483a28}
 @media (prefers-reduced-motion:no-preference) {
   .about-booking,.about-booking .icon {
     transition:transform .32s cubic-bezier(.22,.68,.25,1), background-color .32s, box-shadow .32s;
@@ -640,7 +621,7 @@ img{display:block;max-width:100%}
 @media(max-width:720px) {
   .about-inner {grid-template-columns:minmax(0,1fr);gap:30px;padding-block:48px}
   .about-copy h2 {font-size:clamp(36px,10vw,44px)}
-  .about-story>p:not(.overline) {font-size:clamp(16px,4.35vw,18px)}
+  .about-copy>p:not(.overline) {font-size:clamp(16px,4.35vw,18px)}
   .about-gallery {width:min(100%,460px)}
   .about-signoff {margin-top:6px}
 }
@@ -826,9 +807,10 @@ textarea{resize:vertical}input[type=range]{width:100%;min-width:0;min-height:44p
   padding:clamp(18px,2.8vw,32px);
   border:1.25px solid #c5a46d;
   border-radius:12px;
-  background:#faebe7;
+  background:#e8d0a0 linear-gradient(135deg,#f5e7c8 0%,#e8d0a0 57%,#dcc18b 100%);
+  color:#59412c;
   box-shadow:0 4px 16px #623e2b12;
-  transition:transform .27s cubic-bezier(.22,.68,.25,1),box-shadow .27s,border-color .2s;
+  transition:box-shadow .27s,border-color .2s;
 }
 .review-card blockquote{margin:0}
 .review-card blockquote p{font:italic 500 clamp(24px,2.2vw,34px)/1.18 var(--serif)}
@@ -837,14 +819,15 @@ textarea{resize:vertical}input[type=range]{width:100%;min-width:0;min-height:44p
   justify-content:space-between;
   align-items:center;
   gap:10px;
-  color:var(--terra);
+  color:inherit;
   font-size:var(--label-size);
 }
 .review-card-source .icon{width:16px;height:16px}
 .review-card:is(:hover,:focus-visible){border-color:#c5a46d}
 .review-card:is(:hover,:focus-visible) .review-card-source span{text-decoration:underline;text-underline-offset:.2em}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .review-card:hover,.exterior:hover{transform:translateY(-5px);box-shadow:0 13px 27px #623e2b22}
+  .review-card:hover,.exterior:hover{box-shadow:0 13px 27px #623e2b22}
+  .exterior:hover{transform:translateY(-5px)}
   .exterior:hover img{filter:brightness(.95)}
   /* React Bits Spotlight Card: a pointer-tracked glow within the frame. */
   .review-card::before{
@@ -854,7 +837,7 @@ textarea{resize:vertical}input[type=range]{width:100%;min-width:0;min-height:44p
     inset:0;
     border-radius:inherit;
     pointer-events:none;
-    background:radial-gradient(circle 190px at var(--spot-x,50%) var(--spot-y,50%),#fffcf7d9,transparent);
+    background:radial-gradient(circle 190px at var(--spot-x,50%) var(--spot-y,50%),#fff0c87a,transparent);
     opacity:0;
     transition:opacity .2s;
   }

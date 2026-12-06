@@ -127,7 +127,7 @@ function installPhotoTilt(cards, {frameSelector, tiltMax, scale, lift}) {
   // Pointer mapping and spring integration adapted from React Bits Holo Card (David Haz).
   // https://github.com/DavidHDev/react-bits/blob/main/src/content/Components/HoloCard/HoloCard.jsx
   for (const card of cards) {
-    const face = card.querySelector(frameSelector);
+    const face = frameSelector ? card.querySelector(frameSelector) : card;
     const resting = [0, 0, 1, 0];
     const values = resting.slice();
     const velocities = [0, 0, 0, 0];
@@ -516,7 +516,12 @@ if (menuCards) {
   installEditorialReveal(menuCards.querySelectorAll(".menu-card"), {cinematic:true});
 }
 const reviewRow = document.querySelector(".review-row");
-if (reviewRow) installCardSpotlight(reviewRow, ".review-card");
+if (reviewRow) {
+  installCardSpotlight(reviewRow, ".review-card");
+  installPhotoTilt(reviewRow.querySelectorAll(".review-card"), {
+    tiltMax: 4, scale: 1.012, lift: -5,
+  });
+}
 
 const about = document.querySelector(".about");
 if (about) {
