@@ -661,6 +661,8 @@ img{display:block;max-width:100%}
 }
 .site-foot{background:var(--paper-deep);color:var(--brown);border-top:1px solid var(--line)}
 .foot-inner{display:flex;justify-content:space-between;align-items:center;gap:28px;min-height:96px}
+.foot-copyright{padding:12px 0 20px;border-top:1px solid var(--line);color:var(--muted);line-height:1.5}
+.foot-copyright small{font-size:var(--label-size)}
 .site-foot .brand{color:var(--terra)}.site-foot .brand img{display:none}
 .back-top{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%}
 .back-top:hover{color:var(--terra)}
