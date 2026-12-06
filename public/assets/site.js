@@ -512,7 +512,10 @@ if (about) {
   const photos = gallery.querySelectorAll(".about-photo");
   const title = copy.querySelector("h2");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  installPhotoTilt(photos, {
+  installPhotoTilt(gallery.querySelectorAll(".about-photo--main"), {
+    frameSelector: ".about-photo-frame", tiltMax: 1.4, scale: 1.008, lift: -2,
+  });
+  installPhotoTilt(gallery.querySelectorAll(".about-photo:not(.about-photo--main)"), {
     frameSelector: ".about-photo-frame", tiltMax: 3.5, scale: 1.025, lift: -7,
   });
   installEditorialReveal(title.children, {trigger:title});
